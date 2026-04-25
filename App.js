@@ -1,6 +1,7 @@
 import React from 'react'
-import AppNavigator from './src/navigation/app-navigator'
+// import HomeStackNavigator from './src/navigation/home-stack-navigator'
+import AppTabNavigator from "./src/navigation/bottom-tab-navigator";
 
 export default function App() {
-  return <AppNavigator />
+  return <AppTabNavigator />
 }

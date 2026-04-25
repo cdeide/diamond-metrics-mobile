@@ -7,7 +7,7 @@ import PlayerDetailScreen from '../screens/player-detail-screen'
 
 const Stack = createNativeStackNavigator()
 
-export default function AppNavigator() {
+export default function HomeStackNavigator() {
   return (
     <NavigationContainer>
       <Stack.Navigator initialRouteName="Teams">
