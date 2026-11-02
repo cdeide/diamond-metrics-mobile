@@ -1,7 +1,7 @@
 import React from 'react'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import AppNavigator from './src/navigation/app-navigator'
+import AppTabNavigator from './src/navigation/bottom-tab-navigator'
 import { AppThemeProvider, useAppTheme } from './src/theme/theme-context'
 
 function ThemedApp() {
@@ -13,7 +13,7 @@ function ThemedApp() {
         backgroundColor={theme.colors.background}
         style={resolvedMode === 'dark' ? 'light' : 'dark'}
       />
-      <AppNavigator />
+      <AppTabNavigator />
     </>
   )
 }

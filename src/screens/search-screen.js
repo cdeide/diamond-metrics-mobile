@@ -15,13 +15,19 @@ import { useAppTheme, useThemedStyles } from '../theme/theme-context'
 
 const SEARCH_DELAY_MS = 300
 
-export default function SearchScreen({ navigation }) {
+export default function SearchScreen({ navigation, route }) {
   const { theme } = useAppTheme()
   const styles = useThemedStyles(createStyles)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [status, setStatus] = useState('initial')
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    if (route?.params?.query !== undefined) {
+      setQuery(route.params.query)
+    }
+  }, [route?.params])
 
   useEffect(() => {
     const trimmedQuery = query.trim()
