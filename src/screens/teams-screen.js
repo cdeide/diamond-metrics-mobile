@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native'
+import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
+import EntityImage from '../components/entity-image'
+import GamesStrip from '../components/games-strip'
+import { gamePreviewSlate } from '../services/game-preview'
 import { teamsAPI } from '../services/api'
+import { AppText, Card, Screen } from '../components/themed'
+import { useAppTheme, useThemedStyles } from '../theme/theme-context'
 
 export default function TeamsScreen({ navigation }) {
+  const { theme } = useAppTheme()
+  const styles = useThemedStyles(createStyles)
   const [teams, setTeams] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -22,66 +29,54 @@ export default function TeamsScreen({ navigation }) {
   }
 
   const renderTeam = ({ item }) => (
-    <TouchableOpacity
+    <Card
+      accessibilityRole="button"
       style={styles.teamCard}
       onPress={() => navigation.navigate('Players', { teamId: item.id, teamName: item.name })}
     >
-      <Text style={styles.teamName}>{item.city} {item.name}</Text>
-      <Text style={styles.teamInfo}>{item.abbreviation} • {item.league} League • {item.division}</Text>
-    </TouchableOpacity>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <EntityImage uri={item.logo_url} label={`${item.city} ${item.name} logo`} team />
+      <View style={{ flex: 1 }}><AppText variant="title" style={styles.teamName}>
+        {item.city} {item.name}
+      </AppText>
+      <AppText variant="caption" style={styles.teamInfo}>
+        {item.abbreviation} • {item.league} League • {item.division}
+      </AppText>
+      </View></View>
+    </Card>
   )
 
-  if (loading) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator size="large" color="#0066CC" />
-      </View>
-    )
-  }
-
   return (
-    <View style={styles.container}>
+    <Screen>
       <FlatList
         data={teams}
         renderItem={renderTeam}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        ListHeaderComponent={<View><GamesStrip previewSlate={__DEV__ && process.env.EXPO_PUBLIC_GAMES_PREVIEW === '1' ? gamePreviewSlate : undefined} /><AppText variant="title" style={{ marginBottom: 12 }}>MLB teams</AppText></View>}
+        ListEmptyComponent={loading ? <ActivityIndicator size="large" color={theme.colors.accent} /> : null}
       />
-    </View>
+    </Screen>
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
+const createStyles = (theme) => StyleSheet.create({
   centered: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
   list: {
-    padding: 16,
+    padding: theme.spacing.lg,
   },
   teamCard: {
-    backgroundColor: 'white',
-    padding: 16,
-    marginBottom: 12,
-    borderRadius: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    padding: theme.spacing.lg,
+    marginBottom: theme.spacing.md,
   },
   teamName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 4,
+    marginBottom: theme.spacing.xs,
   },
   teamInfo: {
-    fontSize: 14,
-    color: '#666',
+    color: theme.colors.textMuted,
   },
 })

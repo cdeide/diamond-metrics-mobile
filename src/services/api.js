@@ -1,7 +1,6 @@
 import axios from 'axios'
 
-// const API_URL = 'http://localhost:8000'
-const API_URL = 'http://10.0.0.236:8000'
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000'
 
 const api = axios.create({
   baseURL: API_URL,
@@ -13,6 +12,7 @@ const api = axios.create({
 export const teamsAPI = {
   getAll: () => api.get('/teams/'),
   getById: (id) => api.get(`/teams/${id}`),
+  getRoster: (id) => api.get(`/teams/${id}/roster`),
 }
 
 export const playersAPI = {
@@ -28,4 +28,15 @@ export const pitchingStatsAPI = {
   getByPlayer: (playerId) => api.get(`/pitching-stats/player/${playerId}`),
 }
 
+export const searchAPI = {
+  search: (query, limit = 20, signal) => api.get('/search', {
+    params: { q: query, limit },
+    signal,
+  }),
+}
+
 export default api
+
+export const gamesAPI = {
+  getSlate: (date, signal) => api.get('/games', { params: { date }, signal, timeout: 15000 }),
+}

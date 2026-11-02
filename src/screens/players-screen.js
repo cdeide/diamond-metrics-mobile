@@ -1,25 +1,30 @@
 import React from 'react'
-import { View, Text, StyleSheet } from 'react-native'
+import { StyleSheet } from 'react-native'
+import { AppText, Screen } from '../components/themed'
+import { useThemedStyles } from '../theme/theme-context'
 
 export default function PlayersScreen({ route }) {
+  const styles = useThemedStyles(createStyles)
   const { teamName } = route.params
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>{teamName} Roster - Coming Soon</Text>
-    </View>
+    <Screen style={styles.container}>
+      <AppText variant="heading" style={styles.text}>{teamName}</AppText>
+      <AppText variant="muted" style={[styles.text, { marginTop: 12 }]}>
+        Team profile and roster coming next.
+      </AppText>
+    </Screen>
   )
 }
 
-const styles = StyleSheet.create({
+const createStyles = (theme) => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    padding: theme.spacing.xl,
   },
   text: {
-    fontSize: 18,
-    color: '#666',
+    textAlign: 'center',
   },
 })
