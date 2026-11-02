@@ -19,7 +19,12 @@ export default function HomeScreen({ navigation }) {
   return (
     <View style={styles.container}>
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color={theme.colors.textMuted} style={styles.searchIcon} />
+        <Ionicons
+          name="search"
+          size={20}
+          color={theme.colors.textMuted}
+          style={styles.searchIcon}
+        />
         <TextInput
           accessibilityLabel="Search by player or team"
           style={styles.searchInput}
@@ -36,30 +41,31 @@ export default function HomeScreen({ navigation }) {
   )
 }
 
-const createStyles = (theme) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  searchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radii.sm,
-    minHeight: 55,
-    marginHorizontal: theme.spacing.lg,
-    marginTop: theme.spacing.xl,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  searchIcon: {
-    marginRight: theme.spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    color: theme.colors.text,
-    fontSize: 16,
-  },
-})
+const createStyles = (theme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.colors.background,
+    },
+    searchContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radii.sm,
+      minHeight: 55,
+      marginHorizontal: theme.spacing.lg,
+      marginTop: theme.spacing.xl,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+    },
+    searchIcon: {
+      marginRight: theme.spacing.sm,
+    },
+    searchInput: {
+      flex: 1,
+      color: theme.colors.text,
+      fontSize: 16,
+    },
+  })

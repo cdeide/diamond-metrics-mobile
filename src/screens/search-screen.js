@@ -88,19 +88,19 @@ export default function SearchScreen({ navigation, route }) {
   }
 
   const renderResult = ({ item }) => (
-    <Card
-      accessibilityRole="button"
-      onPress={() => openResult(item)}
-      style={styles.resultCard}
-    >
+    <Card accessibilityRole="button" onPress={() => openResult(item)} style={styles.resultCard}>
       <View style={styles.resultHeader}>
         <EntityImage uri={item.image_url} label={item.title} team={item.entity_type === 'team'} />
-        <AppText variant="title" style={styles.resultTitle}>{item.title}</AppText>
+        <AppText variant="title" style={styles.resultTitle}>
+          {item.title}
+        </AppText>
         <AppText color={theme.colors.accent} style={styles.entityType} variant="label">
           {item.entity_type}
         </AppText>
       </View>
-      <AppText variant="caption" style={styles.resultSubtitle}>{item.subtitle}</AppText>
+      <AppText variant="caption" style={styles.resultSubtitle}>
+        {item.subtitle}
+      </AppText>
       {item.matched_stats.map((stat) => (
         <View key={`${stat.key}-${stat.label}`} style={styles.statMatch}>
           <AppText color={theme.colors.accent} style={styles.statLabel} variant="label">
@@ -119,7 +119,9 @@ export default function SearchScreen({ navigation, route }) {
       return (
         <View style={styles.feedback}>
           <ActivityIndicator size="large" color={theme.colors.accent} />
-          <AppText variant="muted" style={styles.feedbackText}>Searching…</AppText>
+          <AppText variant="muted" style={styles.feedbackText}>
+            Searching…
+          </AppText>
         </View>
       )
     }
@@ -127,10 +129,12 @@ export default function SearchScreen({ navigation, route }) {
     if (status === 'initial') {
       return (
         <View style={styles.feedback}>
-          <AppText variant="title" style={styles.feedbackTitle}>Search Diamond Metrics</AppText>
+          <AppText variant="title" style={styles.feedbackTitle}>
+            Search Diamond Metrics
+          </AppText>
           <AppText variant="muted" style={styles.feedbackText}>
-            Find teams and players, or filter stats with searches like Judge,
-            Yankees, HR &gt; 30, and ERA &lt; 3.
+            Find teams and players, or filter stats with searches like Judge, Yankees, HR &gt; 30,
+            and ERA &lt; 3.
           </AppText>
         </View>
       )
@@ -139,7 +143,9 @@ export default function SearchScreen({ navigation, route }) {
     if (status === 'empty') {
       return (
         <View style={styles.feedback}>
-          <AppText variant="title" style={styles.feedbackTitle}>No results found</AppText>
+          <AppText variant="title" style={styles.feedbackTitle}>
+            No results found
+          </AppText>
           <AppText variant="muted" style={styles.feedbackText}>
             Try a player, team, or stat filter.
           </AppText>
@@ -200,82 +206,85 @@ export default function SearchScreen({ navigation, route }) {
           keyExtractor={(item) => `${item.entity_type}-${item.id}`}
           renderItem={renderResult}
         />
-      ) : renderFeedback()}
+      ) : (
+        renderFeedback()
+      )}
     </Screen>
   )
 }
 
-const createStyles = (theme) => StyleSheet.create({
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    margin: theme.spacing.lg,
-    paddingHorizontal: theme.spacing.md,
-    minHeight: 48,
-  },
-  searchInput: {
-    flex: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 12,
-    fontSize: 16,
-    color: theme.colors.text,
-  },
-  clearButton: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: 36,
-    height: 44,
-  },
-  feedback: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: theme.spacing.xxl,
-  },
-  feedbackTitle: {
-    marginBottom: theme.spacing.sm,
-  },
-  feedbackText: {
-    textAlign: 'center',
-    lineHeight: 23,
-  },
-  errorText: { textAlign: 'center' },
-  resultsList: {
-    paddingHorizontal: theme.spacing.lg,
-    paddingBottom: theme.spacing.lg,
-  },
-  resultCard: {
-    marginBottom: theme.spacing.md,
-    padding: theme.spacing.lg,
-  },
-  resultHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: theme.spacing.md,
-  },
-  resultTitle: { flex: 1 },
-  entityType: {
-    textTransform: 'uppercase',
-  },
-  resultSubtitle: {
-    marginTop: theme.spacing.xs,
-    color: theme.colors.textMuted,
-  },
-  statMatch: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    marginTop: theme.spacing.md,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.sm,
-    borderWidth: 1,
-    borderColor: theme.colors.accentStrong,
-    borderRadius: theme.radii.sm,
-    backgroundColor: theme.colors.accentSoft,
-  },
-  statLabel: {
-    marginRight: theme.spacing.sm,
-  },
-  statValue: {},
-})
+const createStyles = (theme) =>
+  StyleSheet.create({
+    searchBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      margin: theme.spacing.lg,
+      paddingHorizontal: theme.spacing.md,
+      minHeight: 48,
+    },
+    searchInput: {
+      flex: 1,
+      paddingHorizontal: 10,
+      paddingVertical: 12,
+      fontSize: 16,
+      color: theme.colors.text,
+    },
+    clearButton: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: 36,
+      height: 44,
+    },
+    feedback: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: theme.spacing.xxl,
+    },
+    feedbackTitle: {
+      marginBottom: theme.spacing.sm,
+    },
+    feedbackText: {
+      textAlign: 'center',
+      lineHeight: 23,
+    },
+    errorText: { textAlign: 'center' },
+    resultsList: {
+      paddingHorizontal: theme.spacing.lg,
+      paddingBottom: theme.spacing.lg,
+    },
+    resultCard: {
+      marginBottom: theme.spacing.md,
+      padding: theme.spacing.lg,
+    },
+    resultHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: theme.spacing.md,
+    },
+    resultTitle: { flex: 1 },
+    entityType: {
+      textTransform: 'uppercase',
+    },
+    resultSubtitle: {
+      marginTop: theme.spacing.xs,
+      color: theme.colors.textMuted,
+    },
+    statMatch: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      alignSelf: 'flex-start',
+      marginTop: theme.spacing.md,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+      borderWidth: 1,
+      borderColor: theme.colors.accentStrong,
+      borderRadius: theme.radii.sm,
+      backgroundColor: theme.colors.accentSoft,
+    },
+    statLabel: {
+      marginRight: theme.spacing.sm,
+    },
+    statValue: {},
+  })

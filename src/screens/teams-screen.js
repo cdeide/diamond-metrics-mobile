@@ -35,14 +35,16 @@ export default function TeamsScreen({ navigation }) {
       onPress={() => navigation.navigate('Players', { teamId: item.id, teamName: item.name })}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-      <EntityImage uri={item.logo_url} label={`${item.city} ${item.name} logo`} team />
-      <View style={{ flex: 1 }}><AppText variant="title" style={styles.teamName}>
-        {item.city} {item.name}
-      </AppText>
-      <AppText variant="caption" style={styles.teamInfo}>
-        {item.abbreviation} • {item.league} League • {item.division}
-      </AppText>
-      </View></View>
+        <EntityImage uri={item.logo_url} label={`${item.city} ${item.name} logo`} team />
+        <View style={{ flex: 1 }}>
+          <AppText variant="title" style={styles.teamName}>
+            {item.city} {item.name}
+          </AppText>
+          <AppText variant="caption" style={styles.teamInfo}>
+            {item.abbreviation} • {item.league} League • {item.division}
+          </AppText>
+        </View>
+      </View>
     </Card>
   )
 
@@ -53,30 +55,46 @@ export default function TeamsScreen({ navigation }) {
         renderItem={renderTeam}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
-        ListHeaderComponent={<View><GamesStrip previewSlate={__DEV__ && process.env.EXPO_PUBLIC_GAMES_PREVIEW === '1' ? gamePreviewSlate : undefined} /><AppText variant="title" style={{ marginBottom: 12 }}>MLB teams</AppText></View>}
-        ListEmptyComponent={loading ? <ActivityIndicator size="large" color={theme.colors.accent} /> : null}
+        ListHeaderComponent={
+          <View>
+            <GamesStrip
+              previewSlate={
+                __DEV__ && process.env.EXPO_PUBLIC_GAMES_PREVIEW === '1'
+                  ? gamePreviewSlate
+                  : undefined
+              }
+            />
+            <AppText variant="title" style={{ marginBottom: 12 }}>
+              MLB teams
+            </AppText>
+          </View>
+        }
+        ListEmptyComponent={
+          loading ? <ActivityIndicator size="large" color={theme.colors.accent} /> : null
+        }
       />
     </Screen>
   )
 }
 
-const createStyles = (theme) => StyleSheet.create({
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  list: {
-    padding: theme.spacing.lg,
-  },
-  teamCard: {
-    padding: theme.spacing.lg,
-    marginBottom: theme.spacing.md,
-  },
-  teamName: {
-    marginBottom: theme.spacing.xs,
-  },
-  teamInfo: {
-    color: theme.colors.textMuted,
-  },
-})
+const createStyles = (theme) =>
+  StyleSheet.create({
+    centered: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    list: {
+      padding: theme.spacing.lg,
+    },
+    teamCard: {
+      padding: theme.spacing.lg,
+      marginBottom: theme.spacing.md,
+    },
+    teamName: {
+      marginBottom: theme.spacing.xs,
+    },
+    teamInfo: {
+      color: theme.colors.textMuted,
+    },
+  })

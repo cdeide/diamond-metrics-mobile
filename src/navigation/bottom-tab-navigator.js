@@ -37,13 +37,7 @@ export default function AppTabNavigator() {
           headerShown: false,
           tabBarIcon: ({ focused, color, size }) => {
             const [activeIcon, inactiveIcon] = tabIcons[route.name]
-            return (
-              <Ionicons
-                name={focused ? activeIcon : inactiveIcon}
-                size={size}
-                color={color}
-              />
-            )
+            return <Ionicons name={focused ? activeIcon : inactiveIcon} size={size} color={color} />
           },
           tabBarShowLabel: false,
           tabBarActiveTintColor: theme.colors.accent,
@@ -54,10 +48,7 @@ export default function AppTabNavigator() {
           },
         })}
       >
-        <Tab.Screen
-          name="Home"
-          component={HomeStackNavigator}
-        />
+        <Tab.Screen name="Home" component={HomeStackNavigator} />
         <Tab.Screen name="Search" component={SearchNavigator} />
         <Tab.Screen name="Profile" component={ProfileNavigator} />
       </Tab.Navigator>

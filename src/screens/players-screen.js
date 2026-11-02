@@ -9,7 +9,9 @@ export default function PlayersScreen({ route }) {
 
   return (
     <Screen style={styles.container}>
-      <AppText variant="heading" style={styles.text}>{teamName}</AppText>
+      <AppText variant="heading" style={styles.text}>
+        {teamName}
+      </AppText>
       <AppText variant="muted" style={[styles.text, { marginTop: 12 }]}>
         Team profile and roster coming next.
       </AppText>
@@ -17,14 +19,15 @@ export default function PlayersScreen({ route }) {
   )
 }
 
-const createStyles = (theme) => StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: theme.spacing.xl,
-  },
-  text: {
-    textAlign: 'center',
-  },
-})
+const createStyles = (theme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: theme.spacing.xl,
+    },
+    text: {
+      textAlign: 'center',
+    },
+  })

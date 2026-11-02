@@ -45,17 +45,9 @@ export function AppThemeProvider({ children, accent = royalVioletAccent }) {
     })
   }
 
-  const resolvedMode = mode === 'system'
-    ? (systemMode === 'light' ? 'light' : 'dark')
-    : mode
-  const theme = useMemo(
-    () => createAppTheme(resolvedMode, accent),
-    [accent, resolvedMode],
-  )
-  const value = useMemo(
-    () => ({ mode, resolvedMode, setMode, theme }),
-    [mode, resolvedMode, theme],
-  )
+  const resolvedMode = mode === 'system' ? (systemMode === 'light' ? 'light' : 'dark') : mode
+  const theme = useMemo(() => createAppTheme(resolvedMode, accent), [accent, resolvedMode])
+  const value = useMemo(() => ({ mode, resolvedMode, setMode, theme }), [mode, resolvedMode, theme])
 
   if (!hydrated) {
     return (
@@ -65,11 +57,7 @@ export function AppThemeProvider({ children, accent = royalVioletAccent }) {
     )
   }
 
-  return (
-    <AppThemeContext.Provider value={value}>
-      {children}
-    </AppThemeContext.Provider>
-  )
+  return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>
 }
 
 export function useAppTheme() {

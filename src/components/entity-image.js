@@ -5,7 +5,36 @@ import { Ionicons } from '@expo/vector-icons'
 
 export default function EntityImage({ uri, label, size = 48, team = false }) {
   const [failedUri, setFailedUri] = useState(null)
-  return <View style={{ width: size, height: size, borderRadius: 8, backgroundColor: team ? '#F4F4F5' : '#2E1A47', padding: team ? 5 : 0, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' }}>
-    {uri && failedUri !== uri ? <Image source={{ uri }} accessibilityLabel={label} style={{ width: '100%', height: '100%' }} contentFit="contain" cachePolicy="memory-disk" onError={() => setFailedUri(uri)} /> : <Ionicons name={team ? 'baseball-outline' : 'person'} size={size * 0.55} color={team ? '#52525B' : '#DDD6FE'} accessibilityLabel={label} />}
-  </View>
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 8,
+        backgroundColor: team ? '#F4F4F5' : '#2E1A47',
+        padding: team ? 5 : 0,
+        overflow: 'hidden',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {uri && failedUri !== uri ? (
+        <Image
+          source={{ uri }}
+          accessibilityLabel={label}
+          style={{ width: '100%', height: '100%' }}
+          contentFit="contain"
+          cachePolicy="memory-disk"
+          onError={() => setFailedUri(uri)}
+        />
+      ) : (
+        <Ionicons
+          name={team ? 'baseball-outline' : 'person'}
+          size={size * 0.55}
+          color={team ? '#52525B' : '#DDD6FE'}
+          accessibilityLabel={label}
+        />
+      )}
+    </View>
+  )
 }

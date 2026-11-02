@@ -61,47 +61,48 @@ export default function ProfileScreen() {
   )
 }
 
-const createStyles = (theme) => StyleSheet.create({
-  container: {
-    padding: theme.spacing.xl,
-  },
-  intro: {
-    marginTop: theme.spacing.sm,
-    lineHeight: 23,
-  },
-  settingCard: {
-    marginTop: theme.spacing.xl,
-    padding: theme.spacing.lg,
-  },
-  settingDescription: {
-    marginTop: theme.spacing.xs,
-    lineHeight: 21,
-  },
-  modeSelector: {
-    flexDirection: 'row',
-    marginTop: theme.spacing.lg,
-    padding: theme.spacing.xs,
-    borderRadius: theme.radii.lg,
-    backgroundColor: theme.colors.surfaceElevated,
-  },
-  modeOption: {
-    flex: 1,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: theme.radii.sm,
-  },
-  modeOptionSelected: {
-    backgroundColor: theme.colors.accentStrong,
-  },
-  modeOptionPressed: {
-    opacity: 0.78,
-  },
-  modeOptionText: {
-    textAlign: 'center',
-  },
-  activeMode: {
-    marginTop: theme.spacing.md,
-    color: theme.colors.textMuted,
-  },
-})
+const createStyles = (theme) =>
+  StyleSheet.create({
+    container: {
+      padding: theme.spacing.xl,
+    },
+    intro: {
+      marginTop: theme.spacing.sm,
+      lineHeight: 23,
+    },
+    settingCard: {
+      marginTop: theme.spacing.xl,
+      padding: theme.spacing.lg,
+    },
+    settingDescription: {
+      marginTop: theme.spacing.xs,
+      lineHeight: 21,
+    },
+    modeSelector: {
+      flexDirection: 'row',
+      marginTop: theme.spacing.lg,
+      padding: theme.spacing.xs,
+      borderRadius: theme.radii.lg,
+      backgroundColor: theme.colors.surfaceElevated,
+    },
+    modeOption: {
+      flex: 1,
+      minHeight: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: theme.radii.sm,
+    },
+    modeOptionSelected: {
+      backgroundColor: theme.colors.accentStrong,
+    },
+    modeOptionPressed: {
+      opacity: 0.78,
+    },
+    modeOptionText: {
+      textAlign: 'center',
+    },
+    activeMode: {
+      marginTop: theme.spacing.md,
+      color: theme.colors.textMuted,
+    },
+  })

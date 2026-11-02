@@ -24,18 +24,19 @@ export default function AppHeaderTitle({ title }) {
   )
 }
 
-const createStyles = (theme) => StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: theme.spacing.sm,
-  },
-  logo: {
-    height: 40,
-    width: 40,
-  },
-  title: {
-    ...theme.typography.title,
-    color: theme.colors.text,
-  },
-})
+const createStyles = (theme) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      flexDirection: 'row',
+      gap: theme.spacing.sm,
+    },
+    logo: {
+      height: 40,
+      width: 40,
+    },
+    title: {
+      ...theme.typography.title,
+      color: theme.colors.text,
+    },
+  })

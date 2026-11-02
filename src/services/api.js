@@ -29,10 +29,11 @@ export const pitchingStatsAPI = {
 }
 
 export const searchAPI = {
-  search: (query, limit = 20, signal) => api.get('/search', {
-    params: { q: query, limit },
-    signal,
-  }),
+  search: (query, limit = 20, signal) =>
+    api.get('/search', {
+      params: { q: query, limit },
+      signal,
+    }),
 }
 
 export default api

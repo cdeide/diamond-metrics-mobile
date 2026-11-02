@@ -10,7 +10,7 @@ test('unavailable data stays distinct from an actual zero', () => {
 })
 
 test('baseball rates and innings retain their display conventions', () => {
-  assert.equal(formatStat(.3, 3), '.300')
+  assert.equal(formatStat(0.3, 3), '.300')
   assert.equal(formatStat(6.2, 1), '6.2')
   assert.equal(formatStat(13.5, 2), '13.50')
 })

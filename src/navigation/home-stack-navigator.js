@@ -19,11 +19,7 @@ export default function HomeStackNavigator() {
         ...createHeaderOptions(screenTitles[route.name]),
       })}
     >
-      <HomeStack.Screen
-        name="Teams"
-        component={HomeScreen}
-        options={{ title: 'MLB Teams' }}
-      />
+      <HomeStack.Screen name="Teams" component={HomeScreen} options={{ title: 'MLB Teams' }} />
       <HomeStack.Screen
         name="Players"
         component={PlayersScreen}
@@ -46,8 +42,16 @@ export function SearchNavigator() {
         component={SearchScreen}
         options={createHeaderOptions('Search')}
       />
-      <SearchStack.Screen name="PlayerDetail" component={PlayerDetailScreen} options={{ title: 'Player Profile' }} />
-      <SearchStack.Screen name="Players" component={PlayersScreen} options={{ title: 'Team Profile' }} />
+      <SearchStack.Screen
+        name="PlayerDetail"
+        component={PlayerDetailScreen}
+        options={{ title: 'Player Profile' }}
+      />
+      <SearchStack.Screen
+        name="Players"
+        component={PlayersScreen}
+        options={{ title: 'Team Profile' }}
+      />
     </SearchStack.Navigator>
   )
 }

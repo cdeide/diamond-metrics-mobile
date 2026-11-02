@@ -9,7 +9,11 @@
     "dev:phone": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-full-stack.ps1 -Mode phone",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "format": "prettier --write App.js index.js app.json package.json src tests README.md .prettierrc.json AGENTS.md .agents/skills .github/workflows",
+    "format:check": "prettier --check App.js index.js app.json package.json src tests README.md .prettierrc.json AGENTS.md .agents/skills .github/workflows",
+    "test": "node --experimental-default-type=module --test tests/*.test.mjs",
+    "check": "npm run format:check && npm test"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -31,5 +35,8 @@
     "react-native-screens": "~4.26.0",
     "react-native-web": "^0.21.0"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
 }
