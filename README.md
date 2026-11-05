@@ -48,6 +48,30 @@ use `npm run dev:web`.
 
 ## Important
 
+### Offseason scoreboard preview
+
+Set `EXPO_PUBLIC_GAMES_PREVIEW=1` in your ignored `.env.local`, then restart Expo
+to show eight fictional games in the home scoreboard. Set it to `0` (or remove
+it) and restart Expo to return to the API. Release builds always use the API.
+
+The demo uses the same complete `/games` response fields as the API, real MLB
+team names, abbreviations, venues, and logo URLs. It includes active innings,
+a scoreless game, an inning break, a scheduled game, an extra-inning final,
+a postponement, and a doubleheader. The strip shows only the cards and supports
+horizontal swipe scrolling, without a heading, date label, or scroll buttons.
+Scores and matchups are fictional, not historical results or current MLB games.
+The scenarios stay fixed while the Eastern slate date and sync timestamps refresh
+through the normal 60-second polling cycle. This is a display fixture, not a
+simulation of pitches or game progression. No demo records are written to the API
+or database. Team and player pages still require the backend.
+
+Field semantics follow the API's normalization of the
+[MLB schedule with linescore hydration](https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=2024-06-15&hydrate=linescore)
+and [MLB team metadata](https://statsapi.mlb.com/api/v1/teams?sportId=1).
+Unavailable scores, outs, and runner information remain `null`; inning breaks
+do not reuse the previous half-inning's runners. IDs are fixture-only identifiers
+and must not be used to fetch real game or team details.
+
 - Backend must be running first
 - For phone: Computer and phone must be on same WiFi
 - Start backend with: `uvicorn app.main:app --reload --host 0.0.0.0`

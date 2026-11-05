@@ -45,6 +45,7 @@ const darkColors = (accent) => ({
   accentSoft: accent.softDark,
   onAccent: '#FFFFFF',
   error: '#F87171',
+  live: '#F87171',
   shadow: '#000000',
 })
 
@@ -63,6 +64,7 @@ const lightColors = (accent) => ({
   accentSoft: accent.softLight,
   onAccent: '#FFFFFF',
   error: '#B42318',
+  live: '#B42318',
   shadow: '#18181B',
 })
 

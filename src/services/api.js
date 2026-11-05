@@ -1,4 +1,8 @@
 import axios from 'axios'
+import { createGamePreviewSlate } from './game-preview.js'
+
+export const gamesPreviewEnabled =
+  typeof __DEV__ !== 'undefined' && __DEV__ && process.env.EXPO_PUBLIC_GAMES_PREVIEW === '1'
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000'
 
@@ -39,5 +43,8 @@ export const searchAPI = {
 export default api
 
 export const gamesAPI = {
-  getSlate: (date, signal) => api.get('/games', { params: { date }, signal, timeout: 15000 }),
+  getSlate: (date, signal) =>
+    gamesPreviewEnabled
+      ? Promise.resolve({ data: createGamePreviewSlate() })
+      : api.get('/games', { params: { date }, signal, timeout: 15000 }),
 }

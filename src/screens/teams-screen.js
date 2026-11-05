@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
 import EntityImage from '../components/entity-image'
 import GamesStrip from '../components/games-strip'
-import { gamePreviewSlate } from '../services/game-preview'
 import { teamsAPI } from '../services/api'
 import { AppText, Card, Screen } from '../components/themed'
 import { useAppTheme, useThemedStyles } from '../theme/theme-context'
@@ -57,13 +56,7 @@ export default function TeamsScreen({ navigation }) {
         contentContainerStyle={styles.list}
         ListHeaderComponent={
           <View>
-            <GamesStrip
-              previewSlate={
-                __DEV__ && process.env.EXPO_PUBLIC_GAMES_PREVIEW === '1'
-                  ? gamePreviewSlate
-                  : undefined
-              }
-            />
+            <GamesStrip />
             <AppText variant="title" style={{ marginBottom: 12 }}>
               MLB teams
             </AppText>

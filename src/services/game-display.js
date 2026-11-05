@@ -1,3 +1,25 @@
+const gameStatusOrder = {
+  live: 0,
+  scheduled: 1,
+  delayed: 2,
+  suspended: 2,
+  final: 3,
+  postponed: 4,
+  cancelled: 5,
+}
+
+function gameStartOrder(game) {
+  const startTime = Date.parse(game.start_time)
+  return game.start_time_tbd || !Number.isFinite(startTime) ? Infinity : startTime
+}
+
+export function sortGamesForDisplay(games) {
+  return [...games].sort((first, second) => {
+    const statusOrder = (gameStatusOrder[first.status] ?? 6) - (gameStatusOrder[second.status] ?? 6)
+    return statusOrder || gameStartOrder(first) - gameStartOrder(second) || 0
+  })
+}
+
 export function slateToday(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York',
@@ -39,6 +61,11 @@ export function gameScore(game, side) {
   return game.status === 'scheduled' ? '—' : (game[`${side}_score`] ?? '—')
 }
 
+export function gameBattingSide(game) {
+  if (game.status !== 'live') return null
+  return { Top: 'away', Bottom: 'home' }[game.inning_half] ?? null
+}
+
 export function gameWinner(game, side) {
   return (
     game.status === 'final' &&
@@ -56,11 +83,14 @@ export function gameAccessibilityLabel(game) {
     })
     .join(', ')
   const live = game.status === 'live'
+  const battingSide = gameBattingSide(game)
+  const battingTeam = battingSide ? game[`${battingSide}_team`] : null
   const bases = ['first', 'second', 'third'].filter((base) => game[`${base}_occupied`] === true)
   const knownBases = ['first', 'second', 'third'].every((base) => game[`${base}_occupied`] != null)
   return [
     teams,
     gameStatusLabel(game),
+    battingTeam ? `${battingTeam.city} ${battingTeam.name} batting` : null,
     live && game.outs != null ? `${game.outs} ${game.outs === 1 ? 'out' : 'outs'}` : null,
     live && knownBases
       ? bases.length
