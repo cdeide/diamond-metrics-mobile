@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { createGamePreviewSlate } from './game-preview.js'
+import { withTeamColors, withGameTeamColors } from '../constants/team-colors.js'
 
 export const gamesPreviewEnabled =
   typeof __DEV__ !== 'undefined' && __DEV__ && process.env.EXPO_PUBLIC_GAMES_PREVIEW === '1'
@@ -14,8 +15,14 @@ const api = axios.create({
 })
 
 export const teamsAPI = {
-  getAll: () => api.get('/teams/'),
-  getById: (id) => api.get(`/teams/${id}`),
+  getAll: () =>
+    api
+      .get('/teams/')
+      .then((response) => ({ ...response, data: response.data.map(withTeamColors) })),
+  getById: (id) =>
+    api
+      .get(`/teams/${id}`)
+      .then((response) => ({ ...response, data: withTeamColors(response.data) })),
   getRoster: (id) => api.get(`/teams/${id}/roster`),
 }
 
@@ -44,7 +51,8 @@ export default api
 
 export const gamesAPI = {
   getSlate: (date, signal) =>
-    gamesPreviewEnabled
+    (gamesPreviewEnabled
       ? Promise.resolve({ data: createGamePreviewSlate() })
-      : api.get('/games', { params: { date }, signal, timeout: 15000 }),
+      : api.get('/games', { params: { date }, signal, timeout: 15000 })
+    ).then((response) => ({ ...response, data: withGameTeamColors(response.data) })),
 }

@@ -63,6 +63,7 @@ export default function GamesStrip({ previewSlate }) {
   const initialLoading = !previewSlate && loading && !data
   const stale = !previewSlate && (error || data?.freshness === 'stale')
   const unavailable = !initialLoading && (!data || data.freshness === 'never_synced')
+  const accentLine = { height: 1, backgroundColor: theme.colors.accent }
   return (
     <View style={{ marginBottom: 16 }}>
       {stale && data && (
@@ -80,13 +81,16 @@ export default function GamesStrip({ previewSlate }) {
       )}
       <View
         style={{
+          backgroundColor: theme.colors.scoreboardTrack,
           borderWidth: 1,
           borderColor: theme.colors.border,
           borderRadius: theme.radii.md,
-          paddingVertical: 6,
+          paddingVertical: 3,
+          gap: 3,
           overflow: 'hidden',
         }}
       >
+        <View style={accentLine} />
         {initialLoading ? (
           <View
             accessibilityLabel="Loading games"
@@ -139,6 +143,7 @@ export default function GamesStrip({ previewSlate }) {
             contentContainerStyle={{ paddingHorizontal: 6 }}
           />
         )}
+        <View style={accentLine} />
       </View>
     </View>
   )

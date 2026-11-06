@@ -109,15 +109,17 @@ test('preview requires development mode and an explicit opt-in, otherwise using 
       gamesAPI,
       gamesPreviewEnabled,
     } = await import(`../src/services/api.js?preview-case=${index}`)
-    const get = context.mock.method(client, 'get', async () => ({ data: 'real API response' }))
+    const realSlate = { games: [], date: '2026-11-04' }
+    const get = context.mock.method(client, 'get', async () => ({ data: realSlate }))
     const request = new AbortController()
     const result = await gamesAPI.getSlate('2026-11-04', request.signal)
     assert.equal(gamesPreviewEnabled, enabled)
     if (enabled) {
       assert.equal(get.mock.callCount(), 0)
       assert.equal(result.data.games.length, 8)
+      assert.equal(result.data.games[0].away_team.mainColor, '#132448')
     } else {
-      assert.equal(result.data, 'real API response')
+      assert.deepEqual(result.data, realSlate)
       assert.deepEqual(get.mock.calls[0].arguments, [
         '/games',
         {

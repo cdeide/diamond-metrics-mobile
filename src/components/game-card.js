@@ -5,6 +5,7 @@ import { AppText, Surface } from './themed'
 import EntityImage from './entity-image'
 import LiveIndicator from './live-indicator'
 import { useAppTheme } from '../theme/theme-context'
+import { teamColorBackdrop, teamHighlightColor } from '../theme/color-contrast'
 import {
   gameAccessibilityLabel,
   gameBattingSide,
@@ -20,6 +21,8 @@ export default function GameCard({ game }) {
   const { theme } = useAppTheme()
   const live = game.status === 'live'
   const battingSide = gameBattingSide(game)
+  const battingTeam = battingSide ? game[`${battingSide}_team`] : null
+  const runnerColor = teamHighlightColor(battingTeam, theme.dark) ?? theme.colors.textMuted
   const basesKnown = ['first', 'second', 'third'].every((base) => game[`${base}_occupied`] != null)
   return (
     <Surface accessible accessibilityLabel={gameAccessibilityLabel(game)} style={styles.card}>
@@ -32,13 +35,17 @@ export default function GameCard({ game }) {
       {['away', 'home'].map((side) => {
         const team = game[`${side}_team`]
         const winner = gameWinner(game, side)
+        const rowColor = winner ? theme.colors.winnerRow : theme.colors.surface
+        const scoreColor = winner
+          ? (teamHighlightColor(team, theme.dark) ?? theme.colors.text)
+          : theme.colors.text
         return (
-          <View key={side} style={styles.teamRow}>
+          <View key={side} style={[styles.teamRow, { backgroundColor: rowColor }]}>
             <EntityImage
               uri={team.logo_url}
               label={`${team.abbreviation} logo`}
               size={20}
-              imagePadding={4}
+              imagePadding={2}
               team
             />
             <View style={styles.teamName}>
@@ -59,7 +66,16 @@ export default function GameCard({ game }) {
               )}
             </View>
             <AppText
-              style={[styles.score, { color: winner ? theme.colors.accent : theme.colors.text }]}
+              style={[
+                styles.score,
+                {
+                  color: scoreColor,
+                  // Bold scoreboard numerals use a 2:1 contrast cutoff.
+                  backgroundColor: winner
+                    ? teamColorBackdrop(scoreColor, rowColor, 2)
+                    : 'transparent',
+                },
+              ]}
             >
               {gameScore(game, side)}
             </AppText>
@@ -90,11 +106,9 @@ export default function GameCard({ game }) {
                     top: index === 0 ? 3 : 11,
                     left: index === 0 ? 11 : index === 1 ? 3 : 19,
                     backgroundColor: game[`${base}_occupied`]
-                      ? theme.colors.accent
+                      ? runnerColor
                       : theme.colors.surfaceElevated,
-                    borderColor: game[`${base}_occupied`]
-                      ? theme.colors.accent
-                      : theme.colors.textMuted,
+                    borderColor: theme.colors.textMuted,
                   },
                 ]}
               />
@@ -110,11 +124,24 @@ const styles = StyleSheet.create({
   card: { width: GAME_CARD_WIDTH, padding: 7, minHeight: GAME_CARD_MIN_HEIGHT },
   header: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
   status: { flexShrink: 1, marginLeft: 'auto' },
-  teamRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 1 },
+  teamRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginHorizontal: 4,
+    marginBottom: 1,
+    borderRadius: 7,
+  },
   teamName: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
   abbreviation: { lineHeight: 20 },
   battingIcon: { width: 14, height: 14 },
-  score: { fontSize: 18, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  score: {
+    fontSize: 18,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+    paddingHorizontal: 3,
+    borderRadius: 3,
+  },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
