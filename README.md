@@ -96,33 +96,6 @@ Keep rendering sections in named components, use descriptive local names, and
 keep styles separate from large page compositions. Preserve missing stats as
 unavailable rather than converting them to zero.
 
-## Team colors
-
-`src/constants/team-colors.js` owns the 30 MLB palettes. Teams returned by
-`teamsAPI.getAll()`, `teamsAPI.getById()` and `gamesAPI.getSlate()` expose
-`team.mainColor` and `team.secondaryColor`, including the development preview.
-For a team obtained elsewhere, use `withTeamColors(team)` or `getTeamColors(team)`.
-MLB provider IDs take precedence over normalized abbreviations. Local UUIDs are
-preserved, legacy abbreviations such as OAK resolve to Athletics, and unknown
-teams return null colors so callers can use a theme fallback.
-
-The palette was checked on November 5, 2026 against
-[MLB's current SVG logos](https://www.mlbstatic.com/team-logos/142.svg), with
-[Team Color Codes](https://teamcolorcodes.com/mlb-color-codes/) for supporting colors
-absent from the logos and [Rockies purple](https://teampalettes.com/team/colorado-rockies).
-Current logo shades take precedence when directories disagree. Main/secondary
-ordering is our app's display choice, not a claim about official palette ranking.
-These are standard club identities, not alternate or City Connect uniforms.
-Update the central palette when a club rebrands; no runtime color fetch is needed.
-
-Winning scores use the winning team's color; occupied bases use the batting
-team's color and a visible neutral border. `teamHighlightColor(team, theme.dark)`
-selects the main color in light mode and secondary color in dark mode.
-Unknown batting sides use a neutral
-fallback, including inning breaks. The LIVE indicator retains its status color.
-Winning scores receive a small neutral backing only when their exact brand color
-would have insufficient contrast against the card surface in light or dark mode.
-
 ## Formatting and Tests
 
 ```bash
