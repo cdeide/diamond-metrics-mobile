@@ -3,6 +3,7 @@
 ## Working agreements
 
 - Read the current diff before editing and preserve existing user work. Keep unrelated fixes and dependency upgrades out of the task.
+- Update the README only when the user asks or when the change matters to a new developer setting up, running, or getting oriented in the app. Keep implementation details such as styling constants near the relevant code.
 - `.prettierrc.json` and `.editorconfig` define formatting. Use `npm run format`; do not manually recreate compressed JSX or multiple statements on one line.
 - Use descriptive names, early returns, and named sections. Avoid dense nested ternaries and index-based data access when named fields express the meaning.
 - Screens compose pages and navigation. Keep loading/retry state in hooks, pure calculations and API access in services, and substantial UI sections in named components.
