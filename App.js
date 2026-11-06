@@ -5,14 +5,11 @@ import AppTabNavigator from './src/navigation/bottom-tab-navigator'
 import { AppThemeProvider, useAppTheme } from './src/theme/theme-context'
 
 function ThemedApp() {
-  const { resolvedMode, theme } = useAppTheme()
+  const { resolvedMode } = useAppTheme()
 
   return (
     <>
-      <StatusBar
-        backgroundColor={theme.colors.background}
-        style={resolvedMode === 'dark' ? 'light' : 'dark'}
-      />
+      <StatusBar style={resolvedMode === 'dark' ? 'light' : 'dark'} />
       <AppTabNavigator />
     </>
   )

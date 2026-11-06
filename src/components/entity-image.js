@@ -3,7 +3,7 @@ import { View } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 
-export default function EntityImage({ uri, label, size = 48, team = false }) {
+export default function EntityImage({ uri, label, size = 48, team = false, imagePadding }) {
   const [failedUri, setFailedUri] = useState(null)
   return (
     <View
@@ -12,7 +12,7 @@ export default function EntityImage({ uri, label, size = 48, team = false }) {
         height: size,
         borderRadius: 8,
         backgroundColor: team ? '#F4F4F5' : '#2E1A47',
-        padding: team ? 5 : 0,
+        padding: imagePadding ?? (team ? 5 : 0),
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',

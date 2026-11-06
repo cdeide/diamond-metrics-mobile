@@ -52,7 +52,7 @@ export function AppThemeProvider({ children, accent = royalVioletAccent }) {
   if (!hydrated) {
     return (
       <View style={styles.loadingRoot}>
-        <StatusBar style="light" backgroundColor={initialDarkTheme.colors.background} />
+        <StatusBar style="light" />
       </View>
     )
   }

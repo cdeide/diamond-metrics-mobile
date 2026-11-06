@@ -32,8 +32,10 @@ const sharedTokens = {
 
 const darkColors = (accent) => ({
   background: '#121214',
+  scoreboardTrack: '#19191D',
   surface: '#1F1F23',
   surfaceElevated: '#29292E',
+  winnerRow: '#3E3E45',
   surfacePressed: '#34343A',
   border: '#3A3A41',
   text: '#F4F4F5',
@@ -45,13 +47,16 @@ const darkColors = (accent) => ({
   accentSoft: accent.softDark,
   onAccent: '#FFFFFF',
   error: '#F87171',
+  live: '#F87171',
   shadow: '#000000',
 })
 
 const lightColors = (accent) => ({
   background: '#F5F5F7',
+  scoreboardTrack: '#E9E9EE',
   surface: '#FFFFFF',
   surfaceElevated: '#ECECF0',
+  winnerRow: '#D8D8DF',
   surfacePressed: '#E2E2E7',
   border: '#D7D7DE',
   text: '#18181B',
@@ -63,6 +68,7 @@ const lightColors = (accent) => ({
   accentSoft: accent.softLight,
   onAccent: '#FFFFFF',
   error: '#B42318',
+  live: '#B42318',
   shadow: '#18181B',
 })
 
