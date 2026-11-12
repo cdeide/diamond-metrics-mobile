@@ -3,40 +3,32 @@ import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
 import api from './api'
 import { createAuthSession } from './auth-session'
+import { createAuthCoordination } from './auth-coordination'
 
-const STORAGE_KEY = '@diamond-metrics/auth-preferences-v1'
 const TOKEN_KEY = 'diamond-metrics-refresh-v1'
 const web = Platform.OS === 'web'
+const { coordinate, requireAuthentication, guestOnly } = createAuthCoordination({
+  web,
+  locks: globalThis.navigator?.locks,
+})
+const STORAGE_KEY = guestOnly
+  ? '@diamond-metrics/guest-preferences-v1'
+  : '@diamond-metrics/auth-preferences-v1'
 const prefix = web ? '/auth/browser' : '/auth'
 const options = {
   timeout: 15000,
   withCredentials: web,
   headers: web ? { 'X-Diamond-CSRF': '1' } : {},
 }
-let localQueue = Promise.resolve()
-
-const coordinate = (action) => {
-  if (web) {
-    if (!globalThis.navigator?.locks)
-      return Promise.reject(
-        new Error(
-          'Persistent browser sign-in needs HTTPS or localhost and a browser with Web Locks support.',
-        ),
-      )
-    return navigator.locks.request('diamond-metrics-auth', action)
-  }
-  const next = localQueue.catch(() => {}).then(action)
-  localQueue = next
-  return next
-}
-
 const channel =
-  web && typeof BroadcastChannel !== 'undefined'
+  web && !guestOnly && typeof BroadcastChannel !== 'undefined'
     ? new BroadcastChannel('diamond-metrics-auth')
     : null
 
 export const authSession = createAuthSession({
   coordinate,
+  requireAuthentication,
+  usesRefreshCookie: web,
   broadcast: (mode) => channel?.postMessage(mode),
   storage: {
     read: async () => {

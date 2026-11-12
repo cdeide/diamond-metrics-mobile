@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createAuthSession, initialPreferences } from '../src/services/auth-session.js'
+import { createAuthCoordination } from '../src/services/auth-coordination.js'
 
 const user = {
   id: 'user-1',
@@ -17,7 +18,7 @@ const deferred = () => {
   return { promise, resolve }
 }
 
-function setup(preferences = null) {
+function setup(preferences = null, options = {}) {
   let stored = preferences
   let credential = 'old-refresh'
   let serial = 0
@@ -70,6 +71,7 @@ function setup(preferences = null) {
       queue = result
       return result
     },
+    ...options,
   })
   return { session, transport, storage, credentials, calls }
 }
@@ -275,4 +277,122 @@ test('failure to persist a rotated refresh token revokes the replacement', async
   await assert.rejects(session.signIn('fan', 'password'), /Secure storage unavailable/)
   assert.equal(calls.logout, 1)
   assert.equal(session.getState().user, null)
+})
+
+test('missing native credentials return to sign-in without a refresh request', async () => {
+  const { session, credentials, calls, storage } = setup({
+    ...initialPreferences,
+    setupComplete: true,
+    mode: 'account',
+    guestTeamId: 'guest-team',
+  })
+  await credentials.clear()
+  await session.restore()
+  assert.equal(session.getState().status, 'signedOut')
+  assert.equal((await storage.read()).mode, 'signedOut')
+  assert.equal(session.getState().preferences.guestTeamId, 'guest-team')
+  await session.restore()
+  assert.equal(session.getState().status, 'signedOut')
+  assert.equal(calls.refresh, 0)
+  await session.signIn('fan', 'password')
+  assert.equal(session.getState().status, 'signedIn')
+})
+
+test('browser restoration uses its cookie when there is no JavaScript refresh token', async () => {
+  const { session, credentials, transport, calls } = setup(
+    { ...initialPreferences, setupComplete: true, mode: 'account' },
+    { usesRefreshCookie: true },
+  )
+  await credentials.clear()
+  transport.refresh = async (token) => {
+    calls.refresh++
+    assert.equal(token, null)
+    return { access_token: 'browser-access', expires_in: 900 }
+  }
+  await session.restore()
+  assert.equal(session.getState().status, 'signedIn')
+  assert.equal(calls.refresh, 1)
+  assert.equal(await credentials.read(), null)
+})
+
+test('secure storage read errors remain retryable and preserve account mode', async () => {
+  const { session, credentials, calls, storage } = setup({
+    ...initialPreferences,
+    setupComplete: true,
+    mode: 'account',
+  })
+  const read = credentials.read
+  credentials.read = async () => {
+    throw new Error('Storage temporarily unavailable')
+  }
+  await session.restore()
+  assert.equal(session.getState().status, 'restoreError')
+  assert.equal((await storage.read()).mode, 'account')
+  assert.equal(calls.refresh, 0)
+  credentials.read = read
+  await session.restore()
+  assert.equal(session.getState().status, 'signedIn')
+})
+
+test('refresh throttling preserves credentials and supports a later retry', async () => {
+  const { session, transport, credentials, storage } = setup({
+    ...initialPreferences,
+    setupComplete: true,
+    mode: 'account',
+  })
+  const refresh = transport.refresh
+  transport.refresh = async () => {
+    throw rejected(429)
+  }
+  await session.restore()
+  assert.equal(session.getState().status, 'restoreError')
+  assert.equal((await storage.read()).mode, 'account')
+  assert.equal(await credentials.read(), 'old-refresh')
+  transport.refresh = refresh
+  await session.restore()
+  assert.equal(session.getState().status, 'signedIn')
+})
+
+test('browsers without Web Locks can complete setup and remember guest preferences', async () => {
+  const coordination = createAuthCoordination({ web: true, locks: undefined })
+  const { session, calls } = setup(null, coordination)
+  await session.restore()
+  assert.equal(session.getState().status, 'onboarding')
+  await session.saveDraft({ stage: 'appearance', guestTeamId: 'guest-team' })
+  await session.continueAsGuest()
+  await session.setFavoriteTeam('other-team')
+  await session.restore()
+  assert.equal(session.getState().status, 'guest')
+  assert.equal(session.getState().preferences.guestTeamId, 'other-team')
+  await assert.rejects(session.signIn('fan', 'password'), /Web Locks/)
+  await assert.rejects(session.signUp({ username: 'fan' }), /Web Locks/)
+  assert.equal(session.getState().status, 'guest')
+  assert.deepEqual(calls, { refresh: 0, login: 0, logout: 0, registered: null })
+})
+
+test('supported browser authentication still runs inside Web Locks', async () => {
+  let locked = false
+  const coordination = createAuthCoordination({
+    web: true,
+    locks: {
+      request: async (name, action) => {
+        assert.equal(name, 'diamond-metrics-auth')
+        locked = true
+        try {
+          return await action()
+        } finally {
+          locked = false
+        }
+      },
+    },
+  })
+  const { session, transport } = setup(null, coordination)
+  const login = transport.login
+  transport.login = async (...args) => {
+    assert.equal(locked, true)
+    return login(...args)
+  }
+  await session.restore()
+  await session.signIn('fan', 'password')
+  assert.equal(session.getState().status, 'signedIn')
 })

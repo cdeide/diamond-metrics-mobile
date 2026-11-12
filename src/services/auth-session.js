@@ -28,6 +28,8 @@ export function createAuthSession({
   credentials,
   coordinate = (action) => action(),
   broadcast = () => {},
+  requireAuthentication = () => {},
+  usesRefreshCookie = false,
 }) {
   let state = {
     status: 'restoring',
@@ -89,6 +91,7 @@ export function createAuthSession({
   const revokePending = async () => {
     const latest = await readPreferences()
     if (!latest.logoutPending) return
+    requireAuthentication()
     await transport.logout(await credentials.read())
     await credentials.clear()
     // Preserve a guest choice made while revocation was offline.
@@ -109,7 +112,13 @@ export function createAuthSession({
     flight.promise = coordinate(async () => {
       await checkSharedSession(expected, revision)
       try {
-        await acceptTokens(await transport.refresh(await credentials.read()), expected)
+        requireAuthentication()
+        const token = await credentials.read()
+        if (!usesRefreshCookie && !token) {
+          await invalidate(expected, revision)
+          throw new Error('Your session expired. Please sign in again.')
+        }
+        await acceptTokens(await transport.refresh(token), expected)
         return access
       } catch (error) {
         if (error.response?.status === 401 && generation === expected)
@@ -180,6 +189,7 @@ export function createAuthSession({
     }
   }
   const signIn = async (identifier, password) => {
+    requireAuthentication()
     const expected = ++generation
     clearAccess()
     await coordinate(async () => {
@@ -199,6 +209,7 @@ export function createAuthSession({
     broadcast('account')
   }
   const signUp = async (fields) => {
+    requireAuthentication()
     const expected = ++generation
     await transport.register({ ...fields, favorite_team_id: state.preferences.guestTeamId })
     try {
