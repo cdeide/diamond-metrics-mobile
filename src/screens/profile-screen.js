@@ -1,7 +1,8 @@
 import React from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { AppText, Screen, Surface } from '../components/themed'
 import { useAppTheme, useThemedStyles } from '../theme/theme-context'
+import AccountProfile from '../components/auth/account-profile'
 
 const MODE_OPTIONS = [
   { label: 'Dark', value: 'dark' },
@@ -14,49 +15,54 @@ export default function ProfileScreen() {
   const styles = useThemedStyles(createStyles)
 
   return (
-    <Screen style={styles.container}>
-      <AppText variant="heading">Profile</AppText>
-      <AppText variant="muted" style={styles.intro}>
-        Personalize how Diamond Metrics looks on this device.
-      </AppText>
-
-      <Surface style={styles.settingCard}>
-        <AppText variant="title">Appearance</AppText>
-        <AppText variant="muted" style={styles.settingDescription}>
-          Choose a theme or follow your device setting.
+    <Screen>
+      <ScrollView contentContainerStyle={styles.container}>
+        <AppText variant="heading">Profile</AppText>
+        <AppText variant="muted" style={styles.intro}>
+          Your account, favorite team, and appearance.
         </AppText>
 
-        <View style={styles.modeSelector}>
-          {MODE_OPTIONS.map((option) => {
-            const selected = mode === option.value
-            return (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                key={option.value}
-                onPress={() => setMode(option.value)}
-                style={({ pressed }) => [
-                  styles.modeOption,
-                  selected && styles.modeOptionSelected,
-                  pressed && styles.modeOptionPressed,
-                ]}
-              >
-                <AppText
-                  color={selected ? theme.colors.onAccent : theme.colors.textMuted}
-                  style={styles.modeOptionText}
-                  variant="label"
+        <Surface style={styles.settingCard}>
+          <AccountProfile />
+        </Surface>
+        <Surface style={styles.settingCard}>
+          <AppText variant="title">Appearance</AppText>
+          <AppText variant="muted" style={styles.settingDescription}>
+            Choose a theme or follow your device setting.
+          </AppText>
+
+          <View style={styles.modeSelector}>
+            {MODE_OPTIONS.map((option) => {
+              const selected = mode === option.value
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  key={option.value}
+                  onPress={() => setMode(option.value)}
+                  style={({ pressed }) => [
+                    styles.modeOption,
+                    selected && styles.modeOptionSelected,
+                    pressed && styles.modeOptionPressed,
+                  ]}
                 >
-                  {option.label}
-                </AppText>
-              </Pressable>
-            )
-          })}
-        </View>
+                  <AppText
+                    color={selected ? theme.colors.onAccent : theme.colors.textMuted}
+                    style={styles.modeOptionText}
+                    variant="label"
+                  >
+                    {option.label}
+                  </AppText>
+                </Pressable>
+              )
+            })}
+          </View>
 
-        <AppText variant="caption" style={styles.activeMode}>
-          Currently using {resolvedMode} mode
-        </AppText>
-      </Surface>
+          <AppText variant="caption" style={styles.activeMode}>
+            Currently using {resolvedMode} mode
+          </AppText>
+        </Surface>
+      </ScrollView>
     </Screen>
   )
 }

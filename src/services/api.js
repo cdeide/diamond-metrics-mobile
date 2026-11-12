@@ -15,13 +15,13 @@ const api = axios.create({
 })
 
 export const teamsAPI = {
-  getAll: () =>
+  getAll: (signal) =>
     api
-      .get('/teams/')
+      .get('/teams/', { signal, timeout: 15000 })
       .then((response) => ({ ...response, data: response.data.map(withTeamColors) })),
-  getById: (id) =>
+  getById: (id, signal) =>
     api
-      .get(`/teams/${id}`)
+      .get(`/teams/${id}`, { signal, timeout: 15000 })
       .then((response) => ({ ...response, data: withTeamColors(response.data) })),
   getRoster: (id) => api.get(`/teams/${id}/roster`),
 }

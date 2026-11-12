@@ -109,6 +109,13 @@ the installed React Native version (Node 22.13 or newer in the Node 22 series).
 
 ## Agent workflow
 
+Shared architecture is maintained in the API repository's [documentation index](../diamond-metrics-api/docs/README.md).
+Read [users, authentication, and onboarding](../diamond-metrics-api/docs/architecture/users-and-auth.md)
+for session storage, browser origin/cookie configuration, first-time setup, account
+preferences, and testing. Apply the API auth migration before testing account flows.
+Browser sign-in needs HTTPS or localhost with Web Locks support; use a consistent
+hostname for the frontend and API. Native refresh tokens use Expo SecureStore.
+
 Repository conventions live in [AGENTS.md](AGENTS.md). Reusable verification workflows
 live in `.agents/skills/`; read the matching `SKILL.md` when working on code changes.
 
