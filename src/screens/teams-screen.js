@@ -1,3 +1,5 @@
+import { useTabScroll } from '../navigation/tab-scroll-context'
+import useTabContentInset from '../navigation/use-tab-content-inset'
 import React, { useEffect, useState } from 'react'
 import { ActivityIndicator, FlatList, StyleSheet, View } from 'react-native'
 import EntityImage from '../components/entity-image'
@@ -7,6 +9,8 @@ import { AppText, Card, Screen } from '../components/themed'
 import { useAppTheme, useThemedStyles } from '../theme/theme-context'
 
 export default function TeamsScreen({ navigation }) {
+  const bottomInset = useTabContentInset()
+  const onScroll = useTabScroll()
   const { theme } = useAppTheme()
   const styles = useThemedStyles(createStyles)
   const [teams, setTeams] = useState([])
@@ -53,7 +57,10 @@ export default function TeamsScreen({ navigation }) {
         data={teams}
         renderItem={renderTeam}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: bottomInset }]}
+        scrollIndicatorInsets={{ bottom: bottomInset }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         ListHeaderComponent={
           <View>
             <GamesStrip />

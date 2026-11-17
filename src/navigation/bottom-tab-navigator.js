@@ -1,15 +1,15 @@
 import React from 'react'
-import { Platform } from 'react-native'
+import { View } from 'react-native'
+import GlassTabBackground from './glass-tab-background'
+import { TAB_BAR_HEIGHT } from './tab-bar-layout'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { Ionicons } from '@expo/vector-icons'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import ScrollResponsiveTabBar from './scroll-responsive-tab-bar'
+import { TabScrollProvider } from './tab-scroll-context'
 import HomeStackNavigator, { SearchNavigator, ProfileNavigator } from './home-stack-navigator'
 import { useAppTheme } from '../theme/theme-context'
 
 const Tab = createBottomTabNavigator()
-const IOS_TAB_BAR_HEIGHT = 64
-const IOS_TAB_BOTTOM_PADDING = 8
-const iosTabIconStyle = { transform: [{ translateY: 10 }] }
 
 const tabIcons = {
   Home: ['home', 'home-outline'],
@@ -18,31 +18,65 @@ const tabIcons = {
 }
 
 export default function AppTabNavigator() {
+  return (
+    <TabScrollProvider>
+      <AppTabs />
+    </TabScrollProvider>
+  )
+}
+
+function AppTabs() {
   const { theme } = useAppTheme()
-  const { bottom } = useSafeAreaInsets()
-  const ios = Platform.OS === 'ios'
 
   return (
     <Tab.Navigator
       initialRouteName="Home"
+      tabBar={(props) => <ScrollResponsiveTabBar {...props} />}
+      safeAreaInsets={{ bottom: 0 }}
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarIcon: ({ focused, color, size }) => {
           const [activeIcon, inactiveIcon] = tabIcons[route.name]
-          return <Ionicons name={focused ? activeIcon : inactiveIcon} size={size} color={color} />
+          return (
+            <View
+              style={{
+                width: 76,
+                height: 48,
+                borderRadius: 24,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: focused ? `${theme.colors.accent}20` : 'transparent',
+              }}
+            >
+              <Ionicons name={focused ? activeIcon : inactiveIcon} size={size} color={color} />
+            </View>
+          )
         },
         tabBarShowLabel: false,
-        tabBarIconStyle: ios ? iosTabIconStyle : undefined,
+        tabBarHideOnKeyboard: true,
+        tabBarBackground: () => <GlassTabBackground />,
+        tabBarItemStyle: { borderRadius: 24, marginHorizontal: 5 },
+        // Fill the icon-only button's content height; UIKit otherwise reserves label space.
+        tabBarIconStyle: { width: 76, height: 54 },
         tabBarAccessibilityLabel: route.name,
         tabBarActiveTintColor: theme.colors.accent,
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.border,
-          ...(ios && {
-            height: IOS_TAB_BAR_HEIGHT,
-            paddingBottom: Math.min(bottom, IOS_TAB_BOTTOM_PADDING),
-          }),
+          position: 'relative',
+          start: 0,
+          end: 0,
+          height: TAB_BAR_HEIGHT,
+          paddingBottom: 0,
+          paddingTop: 0,
+          paddingHorizontal: 4,
+          borderTopWidth: 0,
+          borderRadius: 32,
+          backgroundColor: 'transparent',
+          shadowColor: theme.colors.shadow,
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: theme.dark ? 0.3 : 0.14,
+          shadowRadius: 16,
+          elevation: 0,
         },
       })}
     >

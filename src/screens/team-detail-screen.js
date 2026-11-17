@@ -1,3 +1,5 @@
+import { useTabScroll } from '../navigation/tab-scroll-context'
+import useTabContentInset from '../navigation/use-tab-content-inset'
 import React, { useEffect, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, TextInput, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
@@ -18,6 +20,8 @@ const SPOTLIGHT_METRICS = [
 ]
 
 export default function TeamDetailScreen({ route, navigation }) {
+  const bottomInset = useTabContentInset()
+  const onScroll = useTabScroll()
   const { theme } = useAppTheme()
   const styles = useThemedStyles(createTeamStyles)
   const [team, setTeam] = useState(null)
@@ -96,7 +100,12 @@ export default function TeamDetailScreen({ route, navigation }) {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: bottomInset }]}
+        scrollIndicatorInsets={{ bottom: bottomInset }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.content}>
           <View style={styles.eyebrow}>
             <AppText variant="label" color={theme.colors.accent}>

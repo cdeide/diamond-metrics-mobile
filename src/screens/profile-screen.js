@@ -1,3 +1,5 @@
+import { useTabScroll } from '../navigation/tab-scroll-context'
+import useTabContentInset from '../navigation/use-tab-content-inset'
 import React from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { AppText, Screen, Surface } from '../components/themed'
@@ -11,12 +13,19 @@ const MODE_OPTIONS = [
 ]
 
 export default function ProfileScreen() {
+  const bottomInset = useTabContentInset()
+  const onScroll = useTabScroll()
   const { mode, resolvedMode, setMode, theme } = useAppTheme()
   const styles = useThemedStyles(createStyles)
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.container}>
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingBottom: bottomInset }]}
+        scrollIndicatorInsets={{ bottom: bottomInset }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
         <AppText variant="heading">Profile</AppText>
         <AppText variant="muted" style={styles.intro}>
           Your account, favorite team, and appearance.
