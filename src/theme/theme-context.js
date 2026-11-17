@@ -2,14 +2,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { StatusBar } from 'expo-status-bar'
 import { StyleSheet, useColorScheme, View } from 'react-native'
-import { createAppTheme, royalVioletAccent } from './tokens'
+import { createAppTheme } from './tokens'
 
 const THEME_STORAGE_KEY = '@diamond-metrics/theme-mode'
 const VALID_MODES = new Set(['dark', 'light', 'system'])
 const AppThemeContext = createContext(null)
-const initialDarkTheme = createAppTheme('dark', royalVioletAccent)
+const initialDarkTheme = createAppTheme('dark')
 
-export function AppThemeProvider({ children, accent = royalVioletAccent }) {
+export function AppThemeProvider({ children, secondaryColor }) {
   const systemMode = useColorScheme()
   const [mode, setModeState] = useState('dark')
   const [hydrated, setHydrated] = useState(false)
@@ -46,7 +46,10 @@ export function AppThemeProvider({ children, accent = royalVioletAccent }) {
   }
 
   const resolvedMode = mode === 'system' ? (systemMode === 'light' ? 'light' : 'dark') : mode
-  const theme = useMemo(() => createAppTheme(resolvedMode, accent), [accent, resolvedMode])
+  const theme = useMemo(
+    () => createAppTheme(resolvedMode, secondaryColor),
+    [resolvedMode, secondaryColor],
+  )
   const value = useMemo(() => ({ mode, resolvedMode, setMode, theme }), [mode, resolvedMode, theme])
 
   if (!hydrated) {

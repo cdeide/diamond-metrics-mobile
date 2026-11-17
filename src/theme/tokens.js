@@ -1,3 +1,5 @@
+import { withFavoriteTeamAccent } from './favorite-team-accent.js'
+
 export const royalVioletAccent = {
   base: '#6D28D9',
   strong: '#5B21B6',
@@ -72,13 +74,14 @@ const lightColors = (accent) => ({
   shadow: '#18181B',
 })
 
-export function createAppTheme(mode, accent = royalVioletAccent) {
+export function createAppTheme(mode, secondaryColor) {
   const dark = mode === 'dark'
+  const colors = dark ? darkColors(royalVioletAccent) : lightColors(royalVioletAccent)
 
   return {
     ...sharedTokens,
     dark,
-    colors: dark ? darkColors(accent) : lightColors(accent),
+    colors: withFavoriteTeamAccent(colors, secondaryColor, dark),
     elevation: {
       card: {
         shadowColor: dark ? '#000000' : '#18181B',
