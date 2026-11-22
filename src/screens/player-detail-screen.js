@@ -1,3 +1,5 @@
+import { useTabScroll } from '../navigation/tab-scroll-context'
+import useTabContentInset from '../navigation/use-tab-content-inset'
 import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native'
 import { AppText, Screen } from '../components/themed'
@@ -10,6 +12,8 @@ import { useAppTheme, useThemedStyles } from '../theme/theme-context'
 const DEFAULT_EXPLANATION = 'Select any metric to see its meaning.'
 
 export default function PlayerDetailScreen({ route, navigation }) {
+  const bottomInset = useTabContentInset()
+  const onScroll = useTabScroll()
   const { theme } = useAppTheme()
   const styles = useThemedStyles(createScreenStyles)
   const { profile, error, retry, statMode, setStatMode } = usePlayerProfile(route.params.playerId)
@@ -53,7 +57,12 @@ export default function PlayerDetailScreen({ route, navigation }) {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        contentContainerStyle={[styles.scroll, { paddingBottom: bottomInset }]}
+        scrollIndicatorInsets={{ bottom: bottomInset }}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+      >
         <View style={styles.content}>
           <View style={styles.eyebrow}>
             <AppText variant="label" color={theme.colors.accent}>

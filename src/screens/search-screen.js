@@ -1,3 +1,5 @@
+import { useTabScroll } from '../navigation/tab-scroll-context'
+import useTabContentInset from '../navigation/use-tab-content-inset'
 import React, { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -16,6 +18,8 @@ import { useAppTheme, useThemedStyles } from '../theme/theme-context'
 const SEARCH_DELAY_MS = 300
 
 export default function SearchScreen({ navigation, route }) {
+  const bottomInset = useTabContentInset()
+  const onScroll = useTabScroll()
   const { theme } = useAppTheme()
   const styles = useThemedStyles(createStyles)
   const [query, setQuery] = useState('')
@@ -200,7 +204,10 @@ export default function SearchScreen({ navigation, route }) {
 
       {status === 'results' ? (
         <FlatList
-          contentContainerStyle={styles.resultsList}
+          contentContainerStyle={[styles.resultsList, { paddingBottom: bottomInset }]}
+          scrollIndicatorInsets={{ bottom: bottomInset }}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
           data={results}
           keyboardShouldPersistTaps="handled"
           keyExtractor={(item) => `${item.entity_type}-${item.id}`}
