@@ -53,7 +53,6 @@ function AppTabs() {
           )
         },
         tabBarShowLabel: false,
-        tabBarHideOnKeyboard: true,
         tabBarBackground: () => <GlassTabBackground />,
         tabBarItemStyle: { borderRadius: 24, marginHorizontal: 5 },
         // Fill the icon-only button's content height; UIKit otherwise reserves label space.
