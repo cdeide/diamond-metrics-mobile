@@ -2,7 +2,7 @@ import { contrastRatio } from './color-contrast.js'
 
 export function activeFavoriteTeamId({ status, user, preferences }) {
   if (status === 'signedIn') return user?.favorite_team_id ?? null
-  if (status === 'guest') return preferences.guestTeamId
+  if (status === 'guest' || status === 'onboarding') return preferences.guestTeamId
   return null
 }
 

@@ -9,6 +9,7 @@ test('the active account or guest owns the accent preference', () => {
   const account = { user: { favorite_team_id: 'account' }, preferences: { guestTeamId: 'guest' } }
   assert.equal(activeFavoriteTeamId({ ...account, status: 'signedIn' }), 'account')
   assert.equal(activeFavoriteTeamId({ ...account, status: 'guest' }), 'guest')
+  assert.equal(activeFavoriteTeamId({ ...account, status: 'onboarding' }), 'guest')
   assert.equal(activeFavoriteTeamId({ ...account, status: 'signedOut' }), null)
   assert.equal(activeFavoriteTeamId({ ...account, status: 'signedIn', user: {} }), null)
 })
