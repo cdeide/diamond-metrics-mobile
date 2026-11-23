@@ -3,16 +3,15 @@ import { View } from 'react-native'
 import { AppText } from '../themed'
 import { AuthButton, AuthFeedback, AuthField } from './controls'
 import { useAuth } from '../../auth/auth-context'
-import { useAuthAction } from '../../hooks/use-auth-action'
 
-export default function AccountForm({ initialMode = 'login', onBack }) {
+export default function AccountForm({ initialMode = 'login', action, accountStep, onBack }) {
   const { session } = useAuth()
   const [mode, setMode] = useState(initialMode)
   const [identifier, setIdentifier] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
-  const { busy, error, setError, run } = useAuthAction()
+  const { busy, error, setError, run } = action
   const signup = mode === 'signup'
   const submit = () =>
     run(
@@ -38,14 +37,25 @@ export default function AccountForm({ initialMode = 'login', onBack }) {
         }
       },
     )
+  const guestButton = (
+    <AuthButton
+      secondary
+      compact={accountStep}
+      label="Continue as guest"
+      disabled={busy}
+      onPress={() => run(() => session.continueAsGuest())}
+    />
+  )
   return (
     <View style={{ gap: 8 }}>
       <AppText variant="heading">{signup ? 'Create your account' : 'Welcome back'}</AppText>
-      <AppText variant="muted">
-        {signup
-          ? 'Keep your favorite team with you across devices.'
-          : 'Sign in with your username or email.'}
-      </AppText>
+      {!accountStep && (
+        <AppText variant="muted">
+          {signup
+            ? 'Keep your favorite team with you across devices.'
+            : 'Sign in with your username or email.'}
+        </AppText>
+      )}
       <AuthField
         label={signup ? 'Username' : 'Username or email'}
         value={identifier}
@@ -90,8 +100,10 @@ export default function AccountForm({ initialMode = 'login', onBack }) {
       )}
       <AuthFeedback busy={busy} error={error} />
       <AuthButton label={signup ? 'Create account' : 'Sign in'} disabled={busy} onPress={submit} />
+      {accountStep && guestButton}
       <AuthButton
         secondary
+        compact={accountStep}
         label={signup ? 'Already have an account? Sign in' : 'New here? Create an account'}
         disabled={busy}
         onPress={() => {
@@ -101,12 +113,7 @@ export default function AccountForm({ initialMode = 'login', onBack }) {
           setConfirmation('')
         }}
       />
-      <AuthButton
-        secondary
-        label="Continue as guest"
-        disabled={busy}
-        onPress={() => run(() => session.continueAsGuest())}
-      />
+      {!accountStep && guestButton}
       {onBack && <AuthButton secondary label="Back" disabled={busy} onPress={onBack} />}
     </View>
   )

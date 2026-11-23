@@ -1,8 +1,18 @@
 import React, { useState } from 'react'
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native'
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { AppText, Screen, Surface } from '../components/themed'
+import { useSplashLanding } from '../components/startup-splash'
 import { AuthButton, AuthFeedback } from '../components/auth/controls'
+import BrandLogo from '../components/brand-logo'
 import TeamPicker from '../components/auth/team-picker'
 import AppearancePicker from '../components/auth/appearance-picker'
 import AccountForm from '../components/auth/account-form'
@@ -13,10 +23,21 @@ import { useThemedStyles } from '../theme/theme-context'
 export default function AuthScreen() {
   const { status, preferences, error: sessionError, session } = useAuth()
   const styles = useThemedStyles(createStyles)
+  const landing = useSplashLanding()
   const [form, setForm] = useState(null)
-  const { busy, error, run } = useAuthAction()
+  const action = useAuthAction()
+  const { busy, error, run, setError } = action
   const stage = preferences.stage
   const onboarding = status === 'onboarding'
+  const accountStep = onboarding && stage === 'account'
+  const showingAccountForm = Boolean(form) || accountStep
+  const showHeaderBack = accountStep || (onboarding && stage === 'appearance' && !form)
+  const goBack = () => {
+    setError(null)
+    setForm(null)
+    if (accountStep) return run(() => session.saveDraft({ stage: 'appearance' }))
+    if (!form) return run(() => session.saveDraft({ stage: 'team' }))
+  }
   let content
   if (status === 'restoring')
     content = (
@@ -39,16 +60,14 @@ export default function AuthScreen() {
         />
       </>
     )
-  else if (form || (onboarding && stage === 'account'))
+  else if (showingAccountForm)
     content = (
       <AccountForm
         key={form || 'signup'}
         initialMode={form || 'signup'}
-        onBack={() => {
-          setForm(null)
-          if (onboarding && stage === 'account')
-            run(() => session.saveDraft({ stage: 'appearance' }))
-        }}
+        action={action}
+        accountStep={accountStep}
+        onBack={accountStep ? undefined : goBack}
       />
     )
   else if (onboarding)
@@ -56,31 +75,30 @@ export default function AuthScreen() {
       <View style={{ gap: 12 }}>
         <AppText variant="caption">{stage === 'team' ? 'STEP 1 OF 3' : 'STEP 2 OF 3'}</AppText>
         <AppText variant="heading">
-          {stage === 'team' ? 'Who do you root for?' : 'Make it yours'}
-        </AppText>
-        <AppText variant="muted">
-          {stage === 'team'
-            ? 'Choose a favorite team, or decide later.'
-            : 'Choose your appearance. You can change it anytime in Profile.'}
+          {stage === 'team' ? 'Who do you root for?' : 'Choose your appearance'}
         </AppText>
         {stage === 'team' ? (
           <TeamPicker
             value={preferences.guestTeamId}
             disabled={busy}
-            onChange={(guestTeamId) => run(() => session.saveDraft({ guestTeamId }))}
+            onChange={(guestTeamId) => run(() => session.saveDraft({ stage: 'team', guestTeamId }))}
+            onContinue={(guestTeamId) =>
+              run(() => session.saveDraft({ stage: 'appearance', guestTeamId }))
+            }
           />
         ) : (
-          <AppearancePicker />
+          <>
+            <AppearancePicker />
+            <AuthButton
+              label="Continue"
+              disabled={busy}
+              onPress={() => run(() => session.saveDraft({ stage: 'account' }))}
+            />
+          </>
         )}
         <AuthButton
-          label="Continue"
-          disabled={busy}
-          onPress={() =>
-            run(() => session.saveDraft({ stage: stage === 'team' ? 'appearance' : 'account' }))
-          }
-        />
-        <AuthButton
           secondary
+          compact
           label="Skip for now"
           disabled={busy}
           onPress={() =>
@@ -93,16 +111,9 @@ export default function AuthScreen() {
             )
           }
         />
-        {stage === 'appearance' && (
-          <AuthButton
-            secondary
-            label="Back"
-            disabled={busy}
-            onPress={() => run(() => session.saveDraft({ stage: 'team' }))}
-          />
-        )}
         <AuthButton
           secondary
+          compact
           label="Already have an account? Sign in"
           disabled={busy}
           onPress={() => setForm('login')}
@@ -127,6 +138,29 @@ export default function AuthScreen() {
         />
       </View>
     )
+  const header = (
+    <View style={styles.brand}>
+      {showHeaderBack && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={accountStep ? 'Back to appearance' : 'Back to team selection'}
+          accessibilityState={{ disabled: busy }}
+          disabled={busy}
+          onPress={goBack}
+          style={({ pressed }) => [styles.back, (pressed || busy) && styles.dim]}
+        >
+          <Ionicons name="chevron-back" size={24} style={styles.backIcon} />
+        </Pressable>
+      )}
+      <View
+        ref={landing}
+        collapsable={false}
+        style={{ width: 72, height: 72, opacity: landing ? 0 : 1 }}
+      >
+        <BrandLogo size={72} />
+      </View>
+    </View>
+  )
   return (
     <Screen>
       <SafeAreaView style={{ flex: 1 }}>
@@ -134,16 +168,31 @@ export default function AuthScreen() {
           style={{ flex: 1 }}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.container}>
-            <View style={styles.brand}>
-              <AppText variant="title">DIAMOND METRICS</AppText>
-              <AppText variant="muted">A closer look at baseball.</AppText>
+          {accountStep ? (
+            <View style={[styles.container, styles.accountLayout]}>
+              {header}
+              <Surface style={styles.accountCard}>
+                <ScrollView
+                  style={styles.accountScroll}
+                  keyboardShouldPersistTaps="handled"
+                  contentContainerStyle={styles.card}
+                >
+                  {content}
+                </ScrollView>
+              </Surface>
             </View>
-            <Surface style={styles.card}>
-              {content}
-              <AuthFeedback busy={busy} error={error} />
-            </Surface>
-          </ScrollView>
+          ) : (
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.container}
+            >
+              {header}
+              <Surface style={styles.card}>
+                {content}
+                {!showingAccountForm && <AuthFeedback busy={busy} error={error} />}
+              </Surface>
+            </ScrollView>
+          )}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Screen>
@@ -154,13 +203,28 @@ const createStyles = (theme) =>
   StyleSheet.create({
     container: {
       flexGrow: 1,
-      justifyContent: 'center',
+      justifyContent: 'flex-start',
       padding: theme.spacing.lg,
       width: '100%',
       maxWidth: 540,
       alignSelf: 'center',
       gap: theme.spacing.xl,
     },
-    brand: { gap: theme.spacing.sm, paddingHorizontal: theme.spacing.sm },
+    accountLayout: { flex: 1, minHeight: 0 },
+    accountCard: { flex: 1, minHeight: 0, overflow: 'hidden' },
+    accountScroll: { flex: 1 },
+    brand: { alignItems: 'center', justifyContent: 'center' },
+    back: {
+      position: 'absolute',
+      left: theme.spacing.sm,
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: theme.colors.surface,
+    },
+    backIcon: { color: theme.colors.text },
+    dim: { opacity: 0.6 },
     card: { padding: theme.spacing.lg, gap: theme.spacing.md },
   })

@@ -5,6 +5,7 @@ import { AuthButton, AuthFeedback } from './controls'
 import TeamPicker from './team-picker'
 import { useAuth } from '../../auth/auth-context'
 import { useAuthAction } from '../../hooks/use-auth-action'
+import { teamDisplayName } from '../../constants/team-colors'
 import { useTeams } from '../../hooks/use-teams'
 
 export default function AccountProfile() {
@@ -23,7 +24,7 @@ export default function AccountProfile() {
       <AppText variant="label">Favorite team</AppText>
       <AppText>
         {team
-          ? `${team.city} ${team.name}`
+          ? teamDisplayName(team)
           : teamId
             ? 'Saved favorite team'
             : 'No favorite team selected'}

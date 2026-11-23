@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   MLB_TEAM_COLORS,
   getTeamColors,
+  teamDisplayName,
   withTeamColors,
   withGameTeamColors,
 } from '../src/constants/team-colors.js'
@@ -129,4 +130,16 @@ test('preview and persisted slates share batting and winning team color semantic
   assert.equal(gameWinner(final, 'away'), true)
   assert.equal(final.away_team.mainColor, MLB_TEAM_COLORS.NYY.mainColor)
   assert.equal(gameWinner({ ...final, home_score: 5 }, 'away'), false)
+})
+
+test('favorite team labels use the club identity and preserve unknown team names', () => {
+  assert.equal(
+    teamDisplayName({ abbreviation: 'TBR', city: 'St. Petersburg', name: 'Rays' }),
+    'Tampa Bay Rays',
+  )
+  assert.equal(
+    teamDisplayName({ mlb_id: 108, city: 'Anaheim', name: 'Angels' }),
+    'Los Angeles Angels',
+  )
+  assert.equal(teamDisplayName({ city: 'Durham', name: 'Bulls' }), 'Durham Bulls')
 })

@@ -1,9 +1,16 @@
 import React, { useState } from 'react'
-import { View } from 'react-native'
+import { Text, View } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 
-export default function EntityImage({ uri, label, size = 48, team = false, imagePadding }) {
+export default function EntityImage({
+  uri,
+  label,
+  size = 48,
+  team = false,
+  imagePadding,
+  fallbackLabel,
+}) {
   const [failedUri, setFailedUri] = useState(null)
   return (
     <View
@@ -27,6 +34,10 @@ export default function EntityImage({ uri, label, size = 48, team = false, image
           cachePolicy="memory-disk"
           onError={() => setFailedUri(uri)}
         />
+      ) : fallbackLabel ? (
+        <Text style={{ color: '#27272A', fontWeight: '800', textAlign: 'center' }}>
+          {fallbackLabel}
+        </Text>
       ) : (
         <Ionicons
           name={team ? 'baseball-outline' : 'person'}

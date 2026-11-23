@@ -14,11 +14,16 @@ const api = axios.create({
   },
 })
 
+const listedTeamColors = new Map()
 export const teamsAPI = {
+  secondaryColorFor: (id) => listedTeamColors.get(id),
   getAll: (signal) =>
-    api
-      .get('/teams/', { signal, timeout: 15000 })
-      .then((response) => ({ ...response, data: response.data.map(withTeamColors) })),
+    api.get('/teams/', { signal, timeout: 15000 }).then((response) => {
+      const teams = response.data.map(withTeamColors)
+      listedTeamColors.clear()
+      for (const team of teams) listedTeamColors.set(team.id, team.secondaryColor)
+      return { ...response, data: teams }
+    }),
   getById: (id, signal) =>
     api
       .get(`/teams/${id}`, { signal, timeout: 15000 })

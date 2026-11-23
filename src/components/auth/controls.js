@@ -7,6 +7,7 @@ export function AuthButton({
   label,
   onPress,
   secondary = false,
+  compact = false,
   disabled = false,
   selected = false,
 }) {
@@ -21,10 +22,17 @@ export function AuthButton({
         styles.button,
         secondary && styles.secondary,
         selected && styles.selected,
-        (pressed || disabled) && styles.dim,
+        pressed && !disabled && styles.dim,
+        disabled && styles.disabled,
+        compact && styles.compact,
       ]}
     >
-      <AppText style={!secondary && styles.buttonText}>{label}</AppText>
+      <AppText
+        variant={compact ? 'caption' : 'body'}
+        style={[!secondary && styles.buttonText, disabled && styles.disabledText]}
+      >
+        {label}
+      </AppText>
     </Pressable>
   )
 }
@@ -84,6 +92,7 @@ const createStyles = (theme) =>
       justifyContent: 'center',
       marginVertical: 5,
     },
+    compact: { minHeight: 44, paddingVertical: 8, marginHorizontal: theme.spacing.md },
     buttonText: { color: theme.colors.onAccent, fontWeight: '600' },
     secondary: {
       backgroundColor: theme.colors.surfaceElevated,
@@ -91,6 +100,16 @@ const createStyles = (theme) =>
       borderColor: theme.colors.border,
     },
     selected: { borderColor: theme.colors.accent, borderWidth: 2 },
+    disabled: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.surface,
+      borderWidth: 1,
+      padding: 13,
+      backgroundImage: theme.dark
+        ? 'linear-gradient(180deg, rgba(161, 161, 170, 0.16), rgba(161, 161, 170, 0.05))'
+        : 'linear-gradient(180deg, rgba(82, 82, 91, 0.06), rgba(82, 82, 91, 0.14))',
+    },
+    disabledText: { color: theme.colors.textMuted },
     dim: { opacity: 0.6 },
     field: { marginVertical: 8, gap: 6 },
     input: {

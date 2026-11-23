@@ -66,6 +66,10 @@ export function getTeamColors(team) {
   )
 }
 
+export function teamDisplayName(team) {
+  return getTeamColors(team).name ?? [team.city, team.name].filter(Boolean).join(' ')
+}
+
 export function withTeamColors(team) {
   if (team == null) return team
   const { mainColor, secondaryColor } = getTeamColors(team)

@@ -11,7 +11,7 @@ const initialDarkTheme = createAppTheme('dark')
 
 export function AppThemeProvider({ children, secondaryColor }) {
   const systemMode = useColorScheme()
-  const [mode, setModeState] = useState('dark')
+  const [mode, setModeState] = useState('system')
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
