@@ -1,0 +1,31 @@
+name: Capture README previews
+on:
+  pull_request:
+    branches: [portfolio/favorite-players-and-readme]
+permissions:
+  contents: write
+jobs:
+  capture:
+    if: github.head_ref == 'portfolio/capture-readme-previews' && github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 6
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx expo export --platform web --output-dir /tmp/diamond-web
+      - name: Capture the app with demonstration data
+        run: |
+          npm install --prefix /tmp/capture-browser playwright
+          python -m http.server 8091 --directory /tmp/diamond-web >/tmp/diamond-http.log 2>&1 &
+          NODE_PATH=/tmp/capture-browser/node_modules node .github/readme-capture.cjs
+      - name: Store reviewed-image candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for file in screens/*.png; do
+            sha=$(base64 -w0 "$file" | jq -Rs '{content:.,encoding:"base64"}' | gh api -X POST "repos/$GITHUB_REPOSITORY/git/blobs" --input - --jq .sha)
+            echo "$file $sha"
+          done
