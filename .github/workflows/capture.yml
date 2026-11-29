@@ -1,11 +1,13 @@
 name: Capture README previews
 on:
-  push:
-    branches: [portfolio/capture-readme-previews]
+  pull_request:
+    branches: [portfolio/favorite-players-and-readme]
 permissions:
   contents: write
 jobs:
   capture:
+    if: github.head_ref == 'portfolio/capture-readme-previews' && github.event.pull_request.head.repo.full_name == github.repository
+    timeout-minutes: 6
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
