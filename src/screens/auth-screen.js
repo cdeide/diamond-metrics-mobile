@@ -14,11 +14,31 @@ import { useSplashLanding } from '../components/startup-splash'
 import { AuthButton, AuthFeedback } from '../components/auth/controls'
 import BrandLogo from '../components/brand-logo'
 import TeamPicker from '../components/auth/team-picker'
+import PlayerPicker from '../components/auth/player-picker'
 import AppearancePicker from '../components/auth/appearance-picker'
 import AccountForm from '../components/auth/account-form'
 import { useAuth } from '../auth/auth-context'
 import { useAuthAction } from '../hooks/use-auth-action'
 import { useThemedStyles } from '../theme/theme-context'
+
+const steps = {
+  team: { number: 1, title: 'Who do you root for?', next: 'players' },
+  players: {
+    number: 2,
+    title: 'Who do you follow?',
+    back: 'team',
+    backLabel: 'Back to team selection',
+    next: 'appearance',
+  },
+  appearance: {
+    number: 3,
+    title: 'Choose your appearance',
+    back: 'players',
+    backLabel: 'Back to favorite players',
+    next: 'account',
+  },
+  account: { back: 'appearance', backLabel: 'Back to appearance' },
+}
 
 export default function AuthScreen() {
   const { status, preferences, error: sessionError, session } = useAuth()
@@ -31,12 +51,12 @@ export default function AuthScreen() {
   const onboarding = status === 'onboarding'
   const accountStep = onboarding && stage === 'account'
   const showingAccountForm = Boolean(form) || accountStep
-  const showHeaderBack = accountStep || (onboarding && stage === 'appearance' && !form)
+  const step = steps[stage] || steps.team
+  const showHeaderBack = accountStep || (onboarding && step.back && !form)
   const goBack = () => {
     setError(null)
     setForm(null)
-    if (accountStep) return run(() => session.saveDraft({ stage: 'appearance' }))
-    if (!form) return run(() => session.saveDraft({ stage: 'team' }))
+    if (accountStep || !form) return run(() => session.saveDraft({ stage: step.back }))
   }
   let content
   if (status === 'restoring')
@@ -73,18 +93,24 @@ export default function AuthScreen() {
   else if (onboarding)
     content = (
       <View style={{ gap: 12 }}>
-        <AppText variant="caption">{stage === 'team' ? 'STEP 1 OF 3' : 'STEP 2 OF 3'}</AppText>
-        <AppText variant="heading">
-          {stage === 'team' ? 'Who do you root for?' : 'Choose your appearance'}
-        </AppText>
+        <AppText variant="caption">STEP {step.number} OF 4</AppText>
+        <AppText variant="heading">{step.title}</AppText>
         {stage === 'team' ? (
           <TeamPicker
             value={preferences.guestTeamId}
             disabled={busy}
             onChange={(guestTeamId) => run(() => session.saveDraft({ stage: 'team', guestTeamId }))}
             onContinue={(guestTeamId) =>
-              run(() => session.saveDraft({ stage: 'appearance', guestTeamId }))
+              run(() => session.saveDraft({ stage: step.next, guestTeamId }))
             }
+          />
+        ) : stage === 'players' ? (
+          <PlayerPicker
+            teamId={preferences.guestTeamId}
+            picks={preferences.guestPlayerPicks}
+            disabled={busy}
+            onToggle={(player, source) => run(() => session.togglePlayerPick(player, source))}
+            onContinue={() => run(() => session.saveDraft({ stage: step.next }))}
           />
         ) : (
           <>
@@ -96,21 +122,21 @@ export default function AuthScreen() {
             />
           </>
         )}
-        <AuthButton
-          secondary
-          compact
-          label="Skip for now"
-          disabled={busy}
-          onPress={() =>
-            run(() =>
-              session.saveDraft(
-                stage === 'team'
-                  ? { stage: 'appearance', guestTeamId: null }
-                  : { stage: 'account' },
-              ),
-            )
-          }
-        />
+        {stage !== 'players' && (
+          <AuthButton
+            secondary
+            compact
+            label="Skip for now"
+            disabled={busy}
+            onPress={() =>
+              run(() =>
+                session.saveDraft(
+                  stage === 'team' ? { stage: step.next, guestTeamId: null } : { stage: step.next },
+                ),
+              )
+            }
+          />
+        )}
         <AuthButton
           secondary
           compact
@@ -143,7 +169,7 @@ export default function AuthScreen() {
       {showHeaderBack && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={accountStep ? 'Back to appearance' : 'Back to team selection'}
+          accessibilityLabel={step.backLabel}
           accessibilityState={{ disabled: busy }}
           disabled={busy}
           onPress={goBack}

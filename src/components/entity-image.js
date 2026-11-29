@@ -18,7 +18,7 @@ export default function EntityImage({
         width: size,
         height: size,
         borderRadius: 8,
-        backgroundColor: team ? '#F4F4F5' : '#2E1A47',
+        backgroundColor: team ? '#F4F4F5' : '#606871',
         padding: imagePadding ?? (team ? 5 : 0),
         overflow: 'hidden',
         alignItems: 'center',
@@ -35,14 +35,16 @@ export default function EntityImage({
           onError={() => setFailedUri(uri)}
         />
       ) : fallbackLabel ? (
-        <Text style={{ color: '#27272A', fontWeight: '800', textAlign: 'center' }}>
+        <Text
+          style={{ color: team ? '#27272A' : '#FFFFFF', fontWeight: '800', textAlign: 'center' }}
+        >
           {fallbackLabel}
         </Text>
       ) : (
         <Ionicons
           name={team ? 'baseball-outline' : 'person'}
           size={size * 0.55}
-          color={team ? '#52525B' : '#DDD6FE'}
+          color={team ? '#52525B' : '#FFFFFF'}
           accessibilityLabel={label}
         />
       )}

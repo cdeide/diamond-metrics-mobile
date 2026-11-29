@@ -87,6 +87,26 @@ test('first launch clears leftover secure storage and resumes setup drafts', asy
   assert.equal(session.getState().preferences.guestTeamId, 'team-1')
 })
 
+test('native development reload starts at team selection after finishing as a guest', async () => {
+  const { session, calls } = setup({ stage: 'account', guestTeamId: 'favorite-team' })
+  await session.restore({ replayOnboarding: true })
+  assert.equal(session.getState().preferences.stage, 'team')
+  await session.saveDraft({ stage: 'players' })
+  await session.togglePlayerPick({ id: 'one', name: 'Favorite player' }, 'search')
+  await session.saveDraft({ stage: 'appearance' })
+  await session.saveDraft({ stage: 'account' })
+  await session.continueAsGuest()
+  assert.equal(session.getState().status, 'guest')
+  await session.restore({ replayOnboarding: true })
+  assert.equal(session.getState().status, 'onboarding')
+  assert.equal(session.getState().preferences.stage, 'team')
+  assert.equal(session.getState().preferences.guestTeamId, 'favorite-team')
+  assert.equal(session.getState().preferences.guestPlayerPicks[0].id, 'one')
+  assert.equal(calls.refresh, 0)
+  await session.restore()
+  assert.equal(session.getState().status, 'guest')
+})
+
 test('guest is remembered and does not call authentication endpoints', async () => {
   const { session, calls } = setup()
   await session.restore()
@@ -114,6 +134,42 @@ test('signup copies guest team, login loads account preferences, and logout keep
   assert.equal(session.getState().status, 'signedOut')
   assert.equal(await credentials.read(), null)
   assert.equal(session.getState().preferences.guestTeamId, 'guest-team')
+})
+
+test('player picks survive changing teams, back navigation and reopening, and signup copies only final IDs and sources', async () => {
+  const { session, calls } = setup({ stage: 'players' })
+  const first = { id: 'one', name: 'First Player' }
+  const second = { id: 'two', name: 'Second Player' }
+  await session.restore()
+  assert.deepEqual(session.getState().preferences.guestPlayerPicks, [])
+  await session.togglePlayerPick(first, 'team')
+  await session.togglePlayerPick(second, 'league')
+  await session.saveDraft({ stage: 'team', guestTeamId: null })
+  await session.saveDraft({ stage: 'players' })
+  await session.restore()
+  assert.equal(session.getState().preferences.guestPlayerPicks.length, 2)
+  await session.togglePlayerPick(first, 'search')
+  await session.togglePlayerPick(first, 'search')
+  await session.continueAsGuest()
+  await session.restore()
+  assert.equal(session.getState().status, 'guest')
+  await session.signUp({ username: 'fan' })
+  assert.deepEqual(calls.registered.favorite_players, [
+    { player_id: 'two', source: 'league' },
+    { player_id: 'one', source: 'search' },
+  ])
+})
+
+test('existing-account login keeps player picks separate from the guest draft', async () => {
+  const { session, transport, calls } = setup()
+  await session.restore()
+  await session.togglePlayerPick({ id: 'guest-player', name: 'Guest pick' }, 'search')
+  transport.authorized = async () => ({ ...user, favorite_player_ids: ['account-player'] })
+  await session.signIn('fan', 'pass')
+  assert.deepEqual(session.getState().user.favorite_player_ids, ['account-player'])
+  assert.equal(calls.registered, null)
+  await session.signOut()
+  assert.equal(session.getState().preferences.guestPlayerPicks[0].id, 'guest-player')
 })
 
 test('successful registration followed by failed login is reported distinctly', async () => {
