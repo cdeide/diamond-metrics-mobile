@@ -1,124 +1,49 @@
 # Diamond Metrics Mobile
 
-React Native app for viewing baseball stats.
+Follow an MLB game slate, browse a team's roster, and open a player profile to explore season batting or pitching statistics. Diamond Metrics is a React Native and Expo app for iOS, Android, and the web. Its [Python API](https://github.com/cdeide/diamond-metrics-api) imports MLB data into PostgreSQL.
 
-## Prerequisites
+## Explore the app
 
-- Node.js installed
-- Backend API running (see diamond-metrics-api repo)
+- **Scoreboard.** Scroll through matchups to see game status, scores, and available inning details.
+- **Teams and players.** Open a team to explore its roster and leaders, or search for a player by name. Player profiles distinguish missing statistics from a recorded zero.
+- **Onboarding.** Explore as a guest or create an account, choose a favorite team, and select favorite players. The favorite team sets the app's accent colors.
 
-## Setup
+## Run locally
 
-1. **Install dependencies:**
+Use Node.js 22.13 or newer in the Node 22 series. Complete the [API setup](https://github.com/cdeide/diamond-metrics-api#run-locally) and keep FastAPI and PostgreSQL running. Choose the MLB import for populated rosters and season totals. The API's game-sync worker supplies the scoreboard.
 
-```bash
-   npm install
+```sh
+git clone https://github.com/cdeide/diamond-metrics-mobile.git
+cd diamond-metrics-mobile
+npm ci
 ```
 
-2. **Configure the API URL:**
+### Browser
 
-   Set your computer's Wi-Fi address in `.env.local`:
+Create `.env.local` in the mobile repo with this line:
 
 ```dotenv
-   EXPO_PUBLIC_API_URL=http://YOUR_IP_HERE:8000
+EXPO_PUBLIC_API_URL=http://127.0.0.1:8000
 ```
 
-Find your IP:
+Run `npm run web` and open [the app](http://127.0.0.1:8081). Use the same hostname for Expo and FastAPI so browser sign-in can use its session cookie. Restart Expo after changing the environment file.
 
-```bash
-   ipconfig
-```
+### Expo Go on a phone
 
-Look for WiFi IPv4 Address (like `192.168.x.x` or `10.0.0.x`)
+Connect your phone and computer to the same Wi-Fi network. Start FastAPI with `--host 0.0.0.0`. Set `EXPO_PUBLIC_API_URL` in `.env.local` to `http://YOUR_COMPUTER_IP:8000`. On macOS, use `ipconfig getifaddr en0` to find the address (use the Wi-Fi interface from `networksetup -listallhardwareports` if different). On Windows, use the Wi-Fi IPv4 address from `ipconfig`.
 
-3. **Start the app:**
+Run `npx expo start --lan` and scan the QR code with an Expo Go version compatible with the project's Expo SDK. To verify connectivity, open `http://YOUR_COMPUTER_IP:8000/health` on the phone.
 
-```bash
-   npm run start:phone
-```
-
-`start:phone` detects your LAN address automatically. To start PostgreSQL,
-FastAPI, game sync, and Expo together, run `npm run dev:phone` with the API
-repository in the sibling `diamond-metrics-api` directory. For the browser,
-use `npm run dev:web`.
-
-4. **View the app:**
-   - Press `w` for web browser
-   - Or scan QR code with Expo Go app on your phone
-
-## Important
+**Windows PowerShell shortcuts.** With the API running, `npm run start:phone` detects the LAN address. With both repositories checked out side by side and API setup complete, `npm run dev:web` or `npm run dev:phone` starts the full stack.
 
 ### Offseason scoreboard preview
 
-Set `EXPO_PUBLIC_GAMES_PREVIEW=1` in your ignored `.env.local`, then restart Expo
-to show eight fictional games in the home scoreboard. Set it to `0` (or remove
-it) and restart Expo to return to the API. Release builds always use the API.
+To explore the scoreboard on a day without games, add `EXPO_PUBLIC_GAMES_PREVIEW=1` to `.env.local` and restart Expo in development mode. The eight fictional matchups exercise states such as live innings, a postponement, and an extra-inning final. Team and player pages still use the API. Remove the setting and restart to see the real slate.
 
-The demo uses the same complete `/games` response fields as the API, real MLB
-team names, abbreviations, venues, and logo URLs. It includes active innings,
-a scoreless game, an inning break, a scheduled game, an extra-inning final,
-a postponement, and a doubleheader. The strip shows only the cards and supports
-horizontal swipe scrolling, without a heading, date label, or scroll buttons.
-Scores and matchups are fictional, not historical results or current MLB games.
-The scenarios stay fixed while the Eastern slate date and sync timestamps refresh
-through the normal 60-second polling cycle. This is a display fixture, not a
-simulation of pitches or game progression. No demo records are written to the API
-or database. Team and player pages still require the backend.
+## Code and verification
 
-Field semantics follow the API's normalization of the
-[MLB schedule with linescore hydration](https://statsapi.mlb.com/api/v1/schedule?sportId=1&date=2024-06-15&hydrate=linescore)
-and [MLB team metadata](https://statsapi.mlb.com/api/v1/teams?sportId=1).
-Unavailable scores, outs, and runner information remain `null`; inning breaks
-do not reuse the previous half-inning's runners. IDs are fixture-only identifiers
-and must not be used to fetch real game or team details.
+- [Screens](src/screens/) connect navigation to team, player, search, and account views.
+- [Services](src/services/) handle API requests, sessions, and baseball-stat formatting.
+- [Account architecture](https://github.com/cdeide/diamond-metrics-api/blob/main/docs/architecture/users-and-auth.md) documents browser and native sessions, preferences, and onboarding across both repositories.
 
-- Backend must be running first
-- For phone: Computer and phone must be on same WiFi
-- Start backend with: `uvicorn app.main:app --reload --host 0.0.0.0`
-
-## Troubleshooting
-
-**Can't load data:**
-
-- Check backend is running
-- Verify `EXPO_PUBLIC_API_URL` has the correct IP address; restart Expo after changing `.env.local`
-- Make sure devices on same WiFi
-
-## Code Structure
-
-- `src/screens/` composes pages and connects navigation.
-- `src/hooks/` manages data-loading state and retries.
-- `src/components/player-profile/` and `src/components/team-profile/` contain profile sections and their styles.
-- `src/services/` contains API clients, profile loading, roster selection, and stat formatting.
-- `src/theme/` contains shared theme tokens and the persisted appearance preference.
-
-Keep rendering sections in named components, use descriptive local names, and
-keep styles separate from large page compositions. Preserve missing stats as
-unavailable rather than converting them to zero.
-
-## Formatting and Tests
-
-```bash
-npm run format
-npm run format:check
-npm test
-```
-
-Prettier defines the JavaScript formatting rules. Use a Node version supported by
-the installed React Native version (Node 22.13 or newer in the Node 22 series).
-
-## Agent workflow
-
-Shared architecture is maintained in the API repository's [documentation index](../diamond-metrics-api/docs/README.md).
-Read [users, authentication, and onboarding](../diamond-metrics-api/docs/architecture/users-and-auth.md)
-for session storage, browser origin/cookie configuration, first-time setup, account
-preferences, and testing. Apply the API auth migration before testing account flows.
-Browser sign-in needs HTTPS or localhost with Web Locks support; use a consistent
-hostname for the frontend and API. Native refresh tokens use Expo SecureStore.
-
-Repository conventions live in [AGENTS.md](AGENTS.md). Reusable verification workflows
-live in `.agents/skills/`; read the matching `SKILL.md` when working on code changes.
-
-Use `npm run check` for formatting and behavior tests. CI also exports iOS and Android bundles.
-The GitHub Actions workflow runs checks on pushes and pull requests. Making that
-check required for merging is a separate repository ruleset setting.
+Run `npm run check` for formatting and behavior tests. CI also exports the iOS and Android bundles. See the [verification guide](.agents/skills/diamond-mobile-verify/SKILL.md) for the platform commands.

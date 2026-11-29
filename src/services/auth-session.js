@@ -4,6 +4,7 @@ export const initialPreferences = {
   stage: 'team',
   mode: 'signedOut',
   guestTeamId: null,
+  guestPlayerPicks: [],
   logoutPending: false,
   sessionRevision: 0,
 }
@@ -158,7 +159,7 @@ export function createAuthSession({
       }
     }
   }
-  const restore = async () => {
+  const restore = async ({ replayOnboarding = false } = {}) => {
     const expected = ++generation
     clearAccess()
     publish({ status: 'restoring', user: null, error: null })
@@ -172,6 +173,10 @@ export function createAuthSession({
         if (state.preferences.logoutPending) await revokePending()
       })
       checkGeneration(expected)
+      if (replayOnboarding) {
+        publish({ status: 'onboarding', preferences: { ...state.preferences, stage: 'team' } })
+        return
+      }
       if (state.preferences.mode === 'account') {
         await refresh()
         const user = await request('get', '/auth/me')
@@ -211,7 +216,14 @@ export function createAuthSession({
   const signUp = async (fields) => {
     requireAuthentication()
     const expected = ++generation
-    await transport.register({ ...fields, favorite_team_id: state.preferences.guestTeamId })
+    await transport.register({
+      ...fields,
+      favorite_team_id: state.preferences.guestTeamId,
+      favorite_players: state.preferences.guestPlayerPicks.map(({ id, source }) => ({
+        player_id: id,
+        source,
+      })),
+    })
     try {
       checkGeneration(expected)
       await signIn(fields.username, fields.password)
@@ -275,6 +287,16 @@ export function createAuthSession({
     continueAsGuest,
     request,
     saveDraft: (changes) => coordinate(() => save(changes)),
+    togglePlayerPick: (player, source) =>
+      coordinate(async () => {
+        const { guestPlayerPicks } = await readPreferences()
+        const alreadySelected = guestPlayerPicks.some((pick) => pick.id === player.id)
+        await save({
+          guestPlayerPicks: alreadySelected
+            ? guestPlayerPicks.filter((pick) => pick.id !== player.id)
+            : [...guestPlayerPicks, { id: player.id, name: player.name, source }],
+        })
+      }),
     openSignIn: () => publish({ status: 'signedOut', error: null }),
     externalChange: async (mode) => {
       clearIdentity()

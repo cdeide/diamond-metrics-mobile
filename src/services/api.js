@@ -32,6 +32,18 @@ export const teamsAPI = {
 }
 
 export const playersAPI = {
+  recommendations: (teamId, signal) =>
+    api.get('/players/recommendations', {
+      params: { team_id: teamId || undefined },
+      signal,
+      timeout: 15000,
+    }),
+  searchByName: (query, signal) =>
+    api.get('/players/search', {
+      params: { q: query },
+      signal,
+      timeout: 15000,
+    }),
   getAll: () => api.get('/players/'),
   getById: (id) => api.get(`/players/${id}`),
 }

@@ -52,7 +52,7 @@ export default function AccountForm({ initialMode = 'login', action, accountStep
       {!accountStep && (
         <AppText variant="muted">
           {signup
-            ? 'Keep your favorite team with you across devices.'
+            ? 'Keep your favorite team and players with you across devices.'
             : 'Sign in with your username or email.'}
         </AppText>
       )}
