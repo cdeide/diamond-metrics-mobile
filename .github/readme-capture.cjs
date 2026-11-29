@@ -8,6 +8,7 @@ const fs = require('node:fs');
   const browser = await chromium.launch({channel:'chrome',headless:true});
   try {
     const page = await browser.newPage({viewport:{width:430,height:820},deviceScaleFactor:1.5,colorScheme:'dark'});
+    page.setDefaultTimeout(20000);
     await page.addInitScript(() => {
       localStorage.setItem('@diamond-metrics/auth-preferences-v1',JSON.stringify({setupComplete:true,mode:'guest'}));
     });
