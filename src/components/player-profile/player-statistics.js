@@ -1,5 +1,5 @@
 import React from 'react'
-import { Pressable, View } from 'react-native'
+import { Alert, Linking, Pressable, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { AppText, Surface } from '../themed'
 import { useAppTheme, useThemedStyles } from '../../theme/theme-context'
@@ -110,6 +110,22 @@ export default function PlayerStatistics({ profile, mode, onModeChange, explanat
               <MetricCard key={metric[0]} metric={metric} stats={stats} onExplain={onExplain} />
             ))}
           </View>
+          {stats.adjusted_stat_source && (
+            <Pressable
+              accessibilityRole="link"
+              style={styles.sourceLink}
+              onPress={() =>
+                Linking.openURL(
+                  'https://www.baseball-reference.com/about/war_explained.shtml',
+                ).catch(() => Alert.alert('Unable to open Baseball-Reference'))
+              }
+            >
+              <AppText variant="caption" color={theme.colors.accent}>
+                {mode === 'batting' ? 'OPS+' : 'ERA+'} · {stats.adjusted_stat_source.source} ·
+                Release {stats.adjusted_stat_source.release_date}
+              </AppText>
+            </Pressable>
+          )}
         </>
       ) : (
         <Surface style={styles.empty}>

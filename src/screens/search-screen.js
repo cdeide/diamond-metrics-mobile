@@ -106,13 +106,20 @@ export default function SearchScreen({ navigation, route }) {
         {item.subtitle}
       </AppText>
       {item.matched_stats.map((stat) => (
-        <View key={`${stat.key}-${stat.label}`} style={styles.statMatch}>
-          <AppText color={theme.colors.accent} style={styles.statLabel} variant="label">
-            {stat.label}
-          </AppText>
-          <AppText color={theme.colors.accent} style={styles.statValue} variant="caption">
-            {stat.value} {stat.operator} {stat.threshold}
-          </AppText>
+        <View key={`${stat.key}-${stat.label}`}>
+          <View style={styles.statMatch}>
+            <AppText color={theme.colors.accent} style={styles.statLabel} variant="label">
+              {stat.label}
+            </AppText>
+            <AppText color={theme.colors.accent} style={styles.statValue} variant="caption">
+              {stat.value} {stat.operator} {stat.threshold}
+            </AppText>
+          </View>
+          {stat.adjusted_stat_source && (
+            <AppText variant="caption" style={styles.resultSubtitle}>
+              {stat.adjusted_stat_source.source} · {stat.adjusted_stat_source.release_date}
+            </AppText>
+          )}
         </View>
       ))}
     </Card>

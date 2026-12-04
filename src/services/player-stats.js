@@ -59,7 +59,7 @@ export const statGroups = {
     ],
     advanced: [
       ['fip', 'FIP', 'Fielding independent pitching', 2],
-      ['era_plus', 'ERA+', 'Adjusted ERA; 100 is league average'],
+      ['era_plus', 'ERA+', 'Park-adjusted ERA; 100 is league average and higher is better'],
       ['k_per_9', 'K/9', 'Strikeouts per nine innings', 2],
       ['bb_per_9', 'BB/9', 'Walks per nine innings', 2],
       ['k_bb_ratio', 'K/BB', 'Strikeout-to-walk ratio', 2],
