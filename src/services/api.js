@@ -56,6 +56,10 @@ export const pitchingStatsAPI = {
   getByPlayer: (playerId) => api.get(`/pitching-stats/player/${playerId}`),
 }
 
+export const fieldingStatsAPI = {
+  getByPlayer: (playerId) => api.get(`/fielding-stats/player/${playerId}`, { timeout: 15000 }),
+}
+
 export const searchAPI = {
   search: (query, limit = 20, signal) =>
     api.get('/search', {

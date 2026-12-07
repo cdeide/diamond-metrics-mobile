@@ -1,93 +1,157 @@
 import React, { useState } from 'react'
-import { Image, Pressable, View, useWindowDimensions } from 'react-native'
+import { Image, Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import EntityImage from '../entity-image'
-import { AppText, Surface } from '../themed'
-import { useAppTheme, useThemedStyles } from '../../theme/theme-context'
+import { AppText } from '../themed'
 import { ageFromDate } from '../../services/player-profile'
-import { createHeroStyles } from './styles'
+import { teamDisplayName } from '../../constants/team-colors'
+import { playerPhotos } from './player-photos'
+import { SourceLink } from './source-link'
+import { heroStyles as styles } from './styles'
+
+function Grade({ label, overall = false }) {
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${label} grade pending`}
+      style={[styles.grade, overall && styles.overall]}
+    >
+      <AppText style={[styles.gradeValue, overall && styles.overallInk]}>X</AppText>
+      <AppText style={[styles.gradeLabel, overall && styles.overallInk]}>{label}</AppText>
+    </View>
+  )
+}
 
 export default function PlayerHero({ player, team, onOpenTeam }) {
-  const { theme } = useAppTheme()
-  const styles = useThemedStyles(createHeroStyles)
-  const { width } = useWindowDimensions()
+  const { width, fontScale } = useWindowDimensions()
   const [photoFailed, setPhotoFailed] = useState(false)
-  const teamName = team ? `${team.city} ${team.name}` : 'Team profile'
+  const [showCredit, setShowCredit] = useState(false)
+  const photo = playerPhotos[player.mlb_id]
+  const hasPhoto = photo && !photoFailed
+  const teamName = team ? teamDisplayName(team) : 'Team profile'
+  const large = width >= 650
+  const longSurname = player.last_name.split(/[\s-]+/).some((part) => part.length >= 8)
+  const stacked = fontScale > 1.5 || width < 320
+  const bio = [
+    ['Bats', player.bats],
+    ['Throws', player.throws],
+    [
+      'Height',
+      player.height_inches
+        ? `${Math.floor(player.height_inches / 12)}′ ${player.height_inches % 12}″`
+        : null,
+    ],
+    ['Weight', player.weight_lbs ? `${player.weight_lbs} lb` : null],
+    ['Age', ageFromDate(player.birth_date)],
+  ]
 
   return (
-    <Surface style={[styles.hero, width < 500 && styles.heroSmall]}>
-      <View style={[styles.portrait, width < 500 && styles.portraitSmall]}>
-        <AppText style={styles.watermark}>{player.jersey_number ?? 'DM'}</AppText>
-        {player.photo_url && !photoFailed ? (
-          <Image
+    <View style={styles.hero}>
+      <View style={[styles.lineup, large && styles.lineupWide, stacked && styles.stacked]}>
+        <View
+          style={[
+            styles.photoFrame,
+            { width: stacked ? '100%' : '40%' },
+            large && styles.wideFrame,
+          ]}
+        >
+          <View style={styles.photoWindow}>
+            {hasPhoto ? (
+              <Image
+                source={photo.asset}
+                accessibilityLabel={photo.caption}
+                onError={() => setPhotoFailed(true)}
+                resizeMode="cover"
+                style={styles.photo}
+              />
+            ) : (
+              <View style={[styles.jersey, { backgroundColor: team?.mainColor || '#283750' }]}>
+                <View style={styles.fieldLine} />
+                <View style={styles.innerFieldLine} />
+                <AppText style={styles.monogram}>
+                  {player.first_name?.[0]}
+                  {player.last_name?.[0]}
+                </AppText>
+              </View>
+            )}
+            {hasPhoto && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Photo credit"
+                accessibilityState={{ expanded: showCredit }}
+                onPress={() => setShowCredit(!showCredit)}
+                style={styles.photoInfo}
+              >
+                <View style={styles.infoDisc}>
+                  <Ionicons name="information" color="white" size={13} />
+                </View>
+              </Pressable>
+            )}
+          </View>
+          <View style={styles.nameplate}>
+            <AppText style={styles.number}>#{player.jersey_number ?? '—'}</AppText>
+            <AppText style={styles.club}>{team?.abbreviation || '—'}</AppText>
+          </View>
+        </View>
+        <View style={[styles.identity, large && styles.identityWide]}>
+          <AppText style={styles.position}>{player.position}</AppText>
+          <View
+            accessible
+            accessibilityRole="header"
             accessibilityLabel={`${player.first_name} ${player.last_name}`}
-            source={{ uri: player.photo_url }}
-            onError={() => setPhotoFailed(true)}
-            style={styles.photo}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={styles.silhouette}>
-            <Ionicons name="person" size={width < 500 ? 76 : 124} color="#AAA2CC" />
-            <AppText color="#DDD6FE" variant="label">
-              PLAYER CARD
+          >
+            <AppText style={[styles.firstName, large && styles.firstNameWide]}>
+              {player.first_name}
+            </AppText>
+            <AppText
+              style={[
+                styles.lastName,
+                large && styles.lastNameWide,
+                width < 380 && longSurname && styles.compactSurname,
+              ]}
+            >
+              {player.last_name}
             </AppText>
           </View>
-        )}
-        <View style={styles.cardFooter}>
-          <AppText color="#FFFFFF" variant="label">
-            {team?.abbreviation || 'DM'} / {player.position}
-          </AppText>
-          <Ionicons name="diamond-outline" size={16} color="#DDD6FE" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`View ${teamName}`}
+            onPress={onOpenTeam}
+            style={styles.teamLink}
+          >
+            <AppText style={styles.teamText}>{teamName}</AppText>
+            <Ionicons name="chevron-forward" size={14} color="#DDD8F2" />
+          </Pressable>
+          <View style={styles.grades}>
+            <Grade label="Overall" overall />
+            <Grade label="Offense" />
+            <Grade label="Defense" />
+          </View>
         </View>
       </View>
-      <View style={styles.identity}>
-        <AppText style={styles.firstName}>{player.first_name}</AppText>
-        <AppText
-          accessibilityRole="header"
-          style={[styles.lastName, width < 500 && { fontSize: 28 }]}
-        >
-          {player.last_name}
-        </AppText>
-        <AppText color={theme.colors.accent} style={styles.position}>
-          #{player.jersey_number ?? '—'} · {player.position}
-        </AppText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`View ${teamName}`}
-          onPress={onOpenTeam}
-          style={styles.teamLink}
-        >
-          <EntityImage uri={team?.logo_url} label={`${teamName} logo`} size={32} team />
-          <AppText style={styles.teamText}>{teamName}</AppText>
-          <Ionicons name="chevron-forward" size={16} color={theme.colors.accent} />
-        </Pressable>
-        {player.is_current_roster === false && (
-          <AppText variant="caption" color={theme.colors.textMuted}>
-            Last known team · Not on a current 40-man roster
-          </AppText>
-        )}
-        <View style={styles.bio}>
-          {[
-            [
-              'HEIGHT',
-              player.height_inches
-                ? `${Math.floor(player.height_inches / 12)}′ ${player.height_inches % 12}″`
-                : '—',
-            ],
-            ['WEIGHT', player.weight_lbs ? `${player.weight_lbs} lb` : '—'],
-            ['AGE', ageFromDate(player.birth_date)],
-            ['BATS / THROWS', `${player.bats || '—'} / ${player.throws || '—'}`],
-          ].map(([label, value]) => (
-            <View key={label} style={styles.bioItem}>
-              <AppText variant="label" color={theme.colors.textMuted}>
-                {label}
-              </AppText>
-              <AppText style={styles.bioValue}>{value}</AppText>
-            </View>
-          ))}
+      {showCredit && hasPhoto && (
+        <View style={styles.credit}>
+          <AppText style={styles.creditText}>{photo.caption} · Cropped for the card.</AppText>
+          <View style={styles.creditLinks}>
+            <SourceLink url={photo.source} label={photo.author} color="#EEEAF6" />
+            <SourceLink url={photo.licenseUrl} label={photo.license} color="#EEEAF6" />
+          </View>
         </View>
-      </View>
-    </Surface>
+      )}
+      {player.is_current_roster === false && (
+        <AppText style={styles.rosterNote}>Last known team · Off the current 40-man roster</AppText>
+      )}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.bio}
+      >
+        {bio.map(([label, value]) => (
+          <View key={label} style={styles.bioItem}>
+            <AppText style={styles.bioLabel}>{label}</AppText>
+            <AppText style={styles.bioValue}>{value ?? '—'}</AppText>
+          </View>
+        ))}
+      </ScrollView>
+    </View>
   )
 }
