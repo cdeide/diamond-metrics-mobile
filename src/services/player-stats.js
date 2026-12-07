@@ -6,6 +6,27 @@ export function formatStat(value, digits) {
   return formatted.replace(/^0\./, digits === 3 ? '.' : '0.')
 }
 
+const referenceWins = [
+  ['waa', 'WAA', 'Wins above average', 1],
+  ['bwar', 'bWAR', 'Baseball-Reference wins above replacement', 1],
+]
+
+const referenceDefense = [
+  ['outfield_arm_runs', 'rARM', 'Outfield arm runs'],
+  [
+    'catcher_runs',
+    'rCATCH',
+    'Catcher runs from earned-run prevention and controlling the running game',
+  ],
+  ['good_play_runs', 'rGFP', 'Good-play runs across non-pitcher positions'],
+]
+
+export function referenceMetrics(stats, mode) {
+  if (!stats?.component_stat_source) return []
+  const metrics = mode === 'batting' ? [...referenceWins, ...referenceDefense] : referenceWins
+  return metrics.filter(([key]) => stats[key] != null)
+}
+
 export const statGroups = {
   batting: {
     featured: [
