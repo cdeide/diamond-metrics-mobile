@@ -1,9 +1,9 @@
 import React from 'react'
-import { Pressable, View } from 'react-native'
+import { Alert, Linking, Pressable, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { AppText, Surface } from '../themed'
 import { useAppTheme, useThemedStyles } from '../../theme/theme-context'
-import { statGroups, formatStat } from '../../services/player-stats'
+import { statGroups, formatStat, referenceMetrics } from '../../services/player-stats'
 import { createStatisticsStyles } from './styles'
 
 function MetricCard({ metric, stats, featured = false, onExplain }) {
@@ -36,11 +36,33 @@ function MetricCard({ metric, stats, featured = false, onExplain }) {
   )
 }
 
+function ReferenceCredit({ label, source }) {
+  const { theme } = useAppTheme()
+  const styles = useThemedStyles(createStatisticsStyles)
+  return (
+    <Pressable
+      accessibilityRole="link"
+      style={styles.sourceLink}
+      onPress={() =>
+        Linking.openURL('https://www.baseball-reference.com/about/war_explained.shtml').catch(() =>
+          Alert.alert('Unable to open Baseball-Reference'),
+        )
+      }
+    >
+      <AppText variant="caption" color={theme.colors.accent}>
+        {label ? label + ' · ' : ''}
+        {source.source} · Release {source.release_date}
+      </AppText>
+    </Pressable>
+  )
+}
+
 export default function PlayerStatistics({ profile, mode, onModeChange, explanation, onExplain }) {
   const { theme } = useAppTheme()
   const styles = useThemedStyles(createStatisticsStyles)
   const stats = profile[mode]
   const groups = statGroups[mode]
+  const supplemental = referenceMetrics(stats, mode)
 
   return (
     <>
@@ -110,6 +132,25 @@ export default function PlayerStatistics({ profile, mode, onModeChange, explanat
               <MetricCard key={metric[0]} metric={metric} stats={stats} onExplain={onExplain} />
             ))}
           </View>
+          {stats.adjusted_stat_source && (
+            <ReferenceCredit
+              label={mode === 'batting' ? 'OPS+' : 'ERA+'}
+              source={stats.adjusted_stat_source}
+            />
+          )}
+          {supplemental.length > 0 && (
+            <>
+              <AppText accessibilityRole="header" style={styles.sectionTitle}>
+                {mode === 'batting' ? 'VALUE AND DEFENSE' : 'PITCHING VALUE'}
+              </AppText>
+              <View style={styles.grid}>
+                {supplemental.map((metric) => (
+                  <MetricCard key={metric[0]} metric={metric} stats={stats} onExplain={onExplain} />
+                ))}
+              </View>
+              <ReferenceCredit source={stats.component_stat_source} />
+            </>
+          )}
         </>
       ) : (
         <Surface style={styles.empty}>

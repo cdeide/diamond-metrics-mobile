@@ -182,6 +182,7 @@ export const createStatisticsStyles = (theme) =>
     featuredValue: {
       fontSize: 32,
     },
+    sourceLink: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
     metricDescription: {
       marginTop: 4,
       color: theme.colors.textMuted,
