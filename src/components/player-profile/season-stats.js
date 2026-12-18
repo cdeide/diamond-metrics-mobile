@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { AppText } from '../themed'
+import { AppText, Surface } from '../themed'
 import { formatStat, mlbWar, referenceMetrics, statGroups } from '../../services/player-stats'
 import { useAppTheme, useThemedStyles } from '../../theme/theme-context'
 import LeagueComparison from './league-comparison'
@@ -87,7 +87,7 @@ function StatDisclosure({ label, metrics, stats }) {
   )
 }
 
-function SnapshotCredit({ stats }) {
+export function SnapshotCredit({ stats }) {
   const styles = useThemedStyles(createStatisticsStyles)
   const text = [
     stats.source === 'mlb' ? 'MLB' : stats.source,
@@ -105,27 +105,29 @@ export default function SeasonStats({ stats, mode }) {
   return (
     <>
       <LeagueComparison stats={stats} mode={mode} />
-      <View style={styles.section}>
-        <AppText accessibilityRole="header" style={styles.sectionHeading}>
-          Season line
-        </AppText>
-        <MetricLine metrics={groups.seasonLine} stats={stats} />
-      </View>
-      <View style={styles.section}>
-        <AppText accessibilityRole="header" style={styles.sectionHeading}>
-          Player value
-        </AppText>
-        <MetricLine metrics={[mlbWar, ...referenceWins]} stats={stats} />
-        {referenceWins.length > 0 && (
-          <ReferenceCredit
-            label={referenceWins.map(([, label]) => label).join(', ')}
-            source={stats.component_stat_source}
-          />
-        )}
-      </View>
-      <StatDisclosure label="Traditional stats" metrics={groups.standard} stats={stats} />
-      <StatDisclosure label="Advanced stats" metrics={groups.advanced} stats={stats} />
-      <SnapshotCredit stats={stats} />
+      <Surface style={styles.panel}>
+        <View style={styles.section}>
+          <AppText accessibilityRole="header" style={styles.sectionHeading}>
+            Season line
+          </AppText>
+          <MetricLine metrics={groups.seasonLine} stats={stats} />
+        </View>
+        <View style={styles.section}>
+          <AppText accessibilityRole="header" style={styles.sectionHeading}>
+            Player value
+          </AppText>
+          <MetricLine metrics={[mlbWar, ...referenceWins]} stats={stats} />
+          {referenceWins.length > 0 && (
+            <ReferenceCredit
+              label={referenceWins.map(([, label]) => label).join(', ')}
+              source={stats.component_stat_source}
+            />
+          )}
+        </View>
+        <StatDisclosure label="Traditional stats" metrics={groups.standard} stats={stats} />
+        <StatDisclosure label="Advanced stats" metrics={groups.advanced} stats={stats} />
+        <SnapshotCredit stats={stats} />
+      </Surface>
     </>
   )
 }

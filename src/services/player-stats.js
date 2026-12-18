@@ -30,36 +30,6 @@ export function referenceMetrics(stats, section) {
 }
 
 export const statGroups = {
-  batting: {
-    seasonLine: [
-      ['batting_average', 'AVG', 'Batting average', 3],
-      ['home_runs', 'HR', 'Home runs'],
-      ['rbi', 'RBI', 'Runs batted in'],
-      ['ops', 'OPS', 'On-base plus slugging', 3],
-    ],
-    standard: [
-      ['games_played', 'G', 'Games played'],
-      ['at_bats', 'AB', 'At bats'],
-      ['runs', 'R', 'Runs'],
-      ['hits', 'H', 'Hits'],
-      ['doubles', '2B', 'Doubles'],
-      ['triples', '3B', 'Triples'],
-      ['stolen_bases', 'SB', 'Stolen bases'],
-      ['caught_stealing', 'CS', 'Caught stealing'],
-      ['walks', 'BB', 'Walks'],
-      ['strikeouts', 'SO', 'Strikeouts'],
-    ],
-    advanced: [
-      ['on_base_percentage', 'OBP', 'On-base percentage', 3],
-      ['slugging_percentage', 'SLG', 'Slugging percentage', 3],
-      ['woba', 'wOBA', 'Weighted on-base average', 3],
-      ['wraa', 'wRAA', 'Weighted runs above average', 1],
-      ['baserunning_runs', 'BsR', 'Baserunning runs', 1],
-      ['batting_runs', 'Batting runs', 'Runs contributed at the plate', 1],
-      ['iso', 'ISO', 'Isolated power', 3],
-      ['babip', 'BABIP', 'Batting average on balls in play', 3],
-    ],
-  },
   pitching: {
     seasonLine: [
       ['era', 'ERA', 'Earned run average', 2],
@@ -95,16 +65,16 @@ export const statGroups = {
 export const comparisonMetrics = {
   batting: [
     {
-      key: 'ops_plus',
-      label: 'OPS+',
-      raw: ['ops', 'OPS', 3],
-      description: 'On-base plus slugging, adjusted for league and park.',
-    },
-    {
       key: 'wrc_plus',
       label: 'wRC+',
       raw: ['wrc', 'wRC', 1],
       description: 'Run creation per plate appearance, adjusted for league and park.',
+    },
+    {
+      key: 'ops_plus',
+      label: 'OPS+',
+      raw: ['ops', 'OPS', 3],
+      description: 'On-base plus slugging, adjusted for league and park.',
     },
   ],
   pitching: [

@@ -2,7 +2,8 @@ import React, { useState } from 'react'
 import { Image, Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { AppText } from '../themed'
-import { ageFromDate } from '../../services/player-profile'
+import EntityImage from '../entity-image'
+import { ageFromDate, roleLabels } from '../../services/player-profile'
 import { teamDisplayName } from '../../constants/team-colors'
 import { playerPhotos } from './player-photos'
 import { SourceLink } from './source-link'
@@ -15,13 +16,13 @@ function Grade({ label, overall = false }) {
       accessibilityLabel={`${label} grade pending`}
       style={[styles.grade, overall && styles.overall]}
     >
-      <AppText style={[styles.gradeValue, overall && styles.overallInk]}>X</AppText>
+      <AppText style={[styles.gradeValue, overall && styles.overallInk]}>—</AppText>
       <AppText style={[styles.gradeLabel, overall && styles.overallInk]}>{label}</AppText>
     </View>
   )
 }
 
-export default function PlayerHero({ player, team, onOpenTeam }) {
+export default function PlayerHero({ player, team, modes, onOpenTeam }) {
   const { width, fontScale } = useWindowDimensions()
   const [photoFailed, setPhotoFailed] = useState(false)
   const [showCredit, setShowCredit] = useState(false)
@@ -50,7 +51,7 @@ export default function PlayerHero({ player, team, onOpenTeam }) {
         <View
           style={[
             styles.photoFrame,
-            { width: stacked ? '100%' : '40%' },
+            { width: stacked ? '100%' : '34%' },
             large && styles.wideFrame,
           ]}
         >
@@ -93,7 +94,9 @@ export default function PlayerHero({ player, team, onOpenTeam }) {
           </View>
         </View>
         <View style={[styles.identity, large && styles.identityWide]}>
-          <AppText style={styles.position}>{player.position}</AppText>
+          <AppText style={styles.position}>
+            {player.position === 'TWP' ? 'TWO-WAY PLAYER' : player.position}
+          </AppText>
           <View
             accessible
             accessibilityRole="header"
@@ -118,14 +121,26 @@ export default function PlayerHero({ player, team, onOpenTeam }) {
             onPress={onOpenTeam}
             style={styles.teamLink}
           >
+            {team && (
+              <EntityImage
+                uri={team.logo_url}
+                size={22}
+                imagePadding={2}
+                backgroundColor="transparent"
+                team
+              />
+            )}
             <AppText style={styles.teamText}>{teamName}</AppText>
             <Ionicons name="chevron-forward" size={14} color="#DDD8F2" />
           </Pressable>
-          <View style={styles.grades}>
-            <Grade label="Overall" overall />
-            <Grade label="Offense" />
-            <Grade label="Defense" />
-          </View>
+          {modes.length > 0 && (
+            <View style={styles.grades}>
+              <Grade label="Overall" overall />
+              {modes.map((mode) => (
+                <Grade key={mode} label={roleLabels[mode]} />
+              ))}
+            </View>
+          )}
         </View>
       </View>
       {showCredit && hasPhoto && (

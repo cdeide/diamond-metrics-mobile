@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native'
 export const createScreenStyles = (theme) =>
   StyleSheet.create({
     scroll: { padding: 12 },
-    content: { maxWidth: 820, width: '100%', alignSelf: 'center', gap: 14 },
+    content: { maxWidth: 820, width: '100%', alignSelf: 'center', gap: 10 },
     feedback: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 16 },
     button: {
       minHeight: 44,
@@ -12,6 +12,21 @@ export const createScreenStyles = (theme) =>
       backgroundColor: theme.colors.accentSoft,
       borderRadius: 10,
     },
+    detailHeading: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.colors.border,
+    },
+    back: { minHeight: 44, justifyContent: 'center' },
+    modalContent: {
+      flex: 1,
+      paddingHorizontal: 16,
+      maxWidth: 820,
+      width: '100%',
+      alignSelf: 'center',
+    },
     fullScreen: { flex: 1, backgroundColor: theme.colors.background },
   })
 
@@ -19,7 +34,7 @@ const paper = '#F4ECDD'
 const paleInk = '#C2BDD4'
 export const heroStyles = StyleSheet.create({
   hero: { backgroundColor: '#211D30', borderRadius: 16, overflow: 'hidden' },
-  lineup: { flexDirection: 'row', alignItems: 'stretch', padding: 14, gap: 16 },
+  lineup: { flexDirection: 'row', alignItems: 'stretch', padding: 10, gap: 10 },
   lineupWide: { padding: 22, gap: 30 },
   stacked: { flexDirection: 'column' },
   photoFrame: {
@@ -27,7 +42,7 @@ export const heroStyles = StyleSheet.create({
     padding: 4,
     paddingBottom: 0,
     backgroundColor: paper,
-    minHeight: 208,
+    minHeight: 176,
     maxWidth: 220,
     aspectRatio: 0.69,
   },
@@ -99,7 +114,7 @@ export const heroStyles = StyleSheet.create({
     color: '#EDCB7A',
     fontWeight: '800',
     letterSpacing: 1.2,
-    fontSize: 12,
+    fontSize: 14,
     marginBottom: 6,
   },
   firstName: { color: paper, fontSize: 19, fontWeight: '500' },
@@ -137,12 +152,12 @@ export const heroStyles = StyleSheet.create({
   overallInk: { color: '#32271A' },
   bio: {
     minWidth: '100%',
-    paddingVertical: 12,
+    paddingVertical: 8,
     paddingHorizontal: 8,
     backgroundColor: '#302A40',
     flexDirection: 'row',
   },
-  bioItem: { flexGrow: 1, paddingHorizontal: 9, alignItems: 'center', gap: 3 },
+  bioItem: { flexGrow: 1, paddingHorizontal: 6, alignItems: 'center', gap: 3 },
   bioLabel: {
     color: paleInk,
     textTransform: 'uppercase',

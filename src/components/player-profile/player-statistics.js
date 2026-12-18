@@ -3,40 +3,49 @@ import { Pressable, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { AppText, Surface } from '../themed'
 import { useAppTheme, useThemedStyles } from '../../theme/theme-context'
+import { roleLabels } from '../../services/player-profile'
 import SeasonStats, { FieldingStats } from './season-stats'
+import Offense from './offense'
 import { createStatisticsStyles } from './statistics-styles'
 
 export default function PlayerStatistics({
   profile,
+  modes,
   mode,
   onModeChange,
   expanded,
   onExpand,
   retry,
+  onOpenCard,
 }) {
   const { theme } = useAppTheme()
   const styles = useThemedStyles(createStatisticsStyles)
-  const stats = mode === 'fielding' ? profile.fielding[0] || profile.batting : profile[mode]
   const failed = Object.values(profile.failed).some(Boolean)
   return (
-    <Surface style={styles.panel}>
+    <>
       <View style={styles.panelHeading}>
-        <View style={styles.rowNames}>
-          <AppText style={styles.season}>
-            {stats?.season ? `${stats.season} REGULAR SEASON` : 'REGULAR SEASON'}
-          </AppText>
-          <AppText accessibilityRole="header" style={styles.panelTitle}>
-            Season stats
-          </AppText>
-          {expanded && (
-            <AppText style={styles.subheading}>
-              {profile.player.first_name} {profile.player.last_name}
-            </AppText>
-          )}
-        </View>
+        {modes.length > 1 ? (
+          <View style={styles.tabs} accessibilityRole="tablist">
+            {modes.map((value) => (
+              <Pressable
+                key={value}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: mode === value }}
+                style={[styles.tab, mode === value && styles.selected]}
+                onPress={() => onModeChange(value)}
+              >
+                <AppText style={[styles.tabLabel, mode === value && styles.selectedLabel]}>
+                  {roleLabels[value]}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <AppText variant="title">{roleLabels[modes[0]] ?? 'Season stats'}</AppText>
+        )}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={expanded ? 'Close expanded stats' : 'Expand season stats'}
+          accessibilityLabel={expanded ? 'Show player card' : 'Expand season stats'}
           onPress={onExpand}
           style={styles.expand}
         >
@@ -47,35 +56,21 @@ export default function PlayerStatistics({
           />
         </Pressable>
       </View>
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {['batting', 'pitching', 'fielding'].map((value) => (
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: mode === value }}
-            key={value}
-            style={[styles.tab, mode === value && styles.selected]}
-            onPress={() => onModeChange(value)}
-          >
-            <AppText style={[styles.tabLabel, mode === value && styles.selectedLabel]}>
-              {value}
-            </AppText>
-          </Pressable>
-        ))}
-      </View>
       {failed && (
         <Pressable accessibilityRole="button" onPress={retry} style={styles.retry}>
-          <AppText variant="error">Some data could not load. Tap to retry.</AppText>
+          <AppText variant="error">Some data could not load. Retry</AppText>
         </Pressable>
       )}
-      {mode === 'fielding' ? (
-        <FieldingStats profile={profile} />
-      ) : stats ? (
-        <SeasonStats key={mode} stats={stats} mode={mode} />
-      ) : (
-        <AppText style={styles.empty}>
-          {profile.failed[mode] ? `Unable to load ${mode} stats` : `No ${mode} stats recorded`}
-        </AppText>
+      {!modes.length && !failed && (
+        <AppText style={styles.empty}>No stats recorded for this season.</AppText>
       )}
-    </Surface>
+      {mode === 'batting' && <Offense profile={profile} onOpen={onOpenCard} />}
+      {mode === 'pitching' && <SeasonStats stats={profile.pitching} mode={mode} />}
+      {mode === 'fielding' && (
+        <Surface style={styles.panel}>
+          <FieldingStats profile={profile} />
+        </Surface>
+      )}
+    </>
   )
 }
