@@ -45,15 +45,29 @@ export const playersAPI = {
       timeout: 15000,
     }),
   getAll: () => api.get('/players/'),
-  getById: (id) => api.get(`/players/${id}`),
+  getById: (id, signal) => api.get(`/players/${id}`, { signal, timeout: 15000 }),
+}
+
+function seasonRequest(path, season, signal) {
+  return api.get(path, { params: { season }, signal, timeout: 15000 })
 }
 
 export const battingStatsAPI = {
-  getByPlayer: (playerId) => api.get(`/batting-stats/player/${playerId}`),
+  getByPlayer: (id, season, signal) => seasonRequest(`/batting-stats/player/${id}`, season, signal),
+  snapshot: (id, season, signal) =>
+    seasonRequest(`/batting-stats/player/${id}/snapshot`, season, signal),
+  pitches: (id, season, signal) =>
+    seasonRequest(`/batting-stats/player/${id}/pitches`, season, signal),
 }
 
 export const pitchingStatsAPI = {
-  getByPlayer: (playerId) => api.get(`/pitching-stats/player/${playerId}`),
+  getByPlayer: (id, season, signal) =>
+    seasonRequest(`/pitching-stats/player/${id}`, season, signal),
+}
+
+export const fieldingStatsAPI = {
+  getByPlayer: (id, season, signal) =>
+    seasonRequest(`/fielding-stats/player/${id}`, season, signal),
 }
 
 export const searchAPI = {
