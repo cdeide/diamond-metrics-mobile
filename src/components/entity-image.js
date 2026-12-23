@@ -8,6 +8,7 @@ export default function EntityImage({
   label,
   size = 48,
   team = false,
+  backgroundColor = team ? '#F4F4F5' : '#606871',
   imagePadding,
   fallbackLabel,
 }) {
@@ -18,7 +19,7 @@ export default function EntityImage({
         width: size,
         height: size,
         borderRadius: 8,
-        backgroundColor: team ? '#F4F4F5' : '#606871',
+        backgroundColor,
         padding: imagePadding ?? (team ? 5 : 0),
         overflow: 'hidden',
         alignItems: 'center',
