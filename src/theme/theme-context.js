@@ -63,6 +63,20 @@ export function AppThemeProvider({ children, secondaryColor }) {
   return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>
 }
 
+// Preserve the user's appearance and preference controls while scoping the accent.
+export function PlayerTheme({ team, children }) {
+  const parent = useAppTheme()
+  const secondary = team?.secondaryColor
+  const value = useMemo(
+    () => ({
+      ...parent,
+      theme: createAppTheme(parent.resolvedMode, secondary),
+    }),
+    [parent, secondary],
+  )
+  return <AppThemeContext.Provider value={value}>{children}</AppThemeContext.Provider>
+}
+
 export function useAppTheme() {
   const context = useContext(AppThemeContext)
   if (!context) {

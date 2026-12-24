@@ -17,10 +17,11 @@ function mix(first, second, amount) {
   return '#' + channels.join('')
 }
 
-function readableAccent(color, surfaces, toward, minimum) {
+function readableAccent(color, surfaces, toward, minimum, tintBase) {
   for (let step = 0; step < 20; step += 1) {
     const shade = step === 0 ? color : mix(color, toward, step / 20)
-    if (surfaces.every((surface) => contrastRatio(shade, surface) >= minimum)) return shade
+    const backgrounds = tintBase ? [...surfaces, mix(tintBase, shade, 0.14)] : surfaces
+    if (backgrounds.every((surface) => contrastRatio(shade, surface) >= minimum)) return shade
   }
   return toward
 }
@@ -35,7 +36,7 @@ export function withFavoriteTeamAccent(colors, secondaryColor, dark) {
     colors.surfaceElevated,
     colors.scoreboardTrack,
   ]
-  const accent = readableAccent(secondaryColor, surfaces, toward, 4.5)
+  const accent = readableAccent(secondaryColor, surfaces, toward, 4.5, colors.surface)
   const accentStrong = readableAccent(secondaryColor, surfaces, toward, 3)
   const onAccent = contrastRatio(accentStrong, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#000000'
 

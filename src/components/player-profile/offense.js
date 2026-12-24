@@ -110,7 +110,7 @@ export function OffenseDetail({ profile, card }) {
       {card.id === 'discipline' && (
         <PitchTable playerId={profile.player.id} season={profile.season} />
       )}
-      <Credits profile={profile} showIndex={card.id === 'basic'} />
+      <Credits profile={profile} />
     </ScrollView>
   )
 }

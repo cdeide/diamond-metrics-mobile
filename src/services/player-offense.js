@@ -35,7 +35,7 @@ export function scoutingCards(profile) {
   const caught = batting.caught_stealing ?? season.caughtStealing
   const babip = batting.babip ?? season.babip
   const cards = [
-    basicStats(profile, { steals, caught, babip }),
+    basicStats(profile),
     plateDiscipline(stats),
     battedBall(stats, babip),
     baserunning(profile, { steals, caught }),
@@ -51,21 +51,68 @@ export function scoutingCards(profile) {
   return cards.filter((card) => card.rows.length)
 }
 
-function basicStats(profile, { steals, caught, babip }) {
+export function basicValues(profile) {
   const batting = profile.batting ?? {}
   const stats = profile.snapshot?.stats
   const { season = {}, seasonAdvanced: advanced = {}, sabermetrics } = stats?.mlb ?? {}
   const derived = stats?.derived
   const line = offenseLine(profile)
   const woba = batting.woba ?? sabermetrics?.woba
-  const wins = referenceMetrics(batting, 'value')
-  const value = { 'MLB WAR': decimal(batting.war ?? sabermetrics?.war, 1) }
-  for (const [key, label] of wins) value[label] = decimal(batting[key], 1)
+  const babip = batting.babip ?? season.babip
+  const values = {
+    AVG: line.avg,
+    OBP: line.obp,
+    SLG: line.slg,
+    OPS: line.ops,
+    ISO: batting.iso ?? advanced.iso,
+    G: line.games,
+    PA: batting.plate_appearances ?? line.pa,
+    AB: batting.at_bats ?? season.atBats,
+    H: batting.hits ?? season.hits,
+    HR: batting.home_runs ?? season.homeRuns,
+    RBI: batting.rbi ?? season.rbi,
+    R: batting.runs ?? season.runs,
+    '1B': derived?.singles,
+    '2B': batting.doubles ?? season.doubles,
+    '3B': batting.triples ?? season.triples,
+    XBH: derived?.extra_base_hits,
+    TB: batting.total_bases ?? season.totalBases,
+    BB: batting.walks ?? season.baseOnBalls,
+    IBB: batting.intentional_walks ?? season.intentionalWalks,
+    SO: batting.strikeouts ?? season.strikeOuts,
+    HBP: batting.hit_by_pitch ?? season.hitByPitch,
+    SF: batting.sacrifice_flies ?? season.sacFlies,
+    SH: batting.sacrifice_bunts ?? season.sacBunts,
+    GIDP: batting.grounded_into_double_play ?? season.groundIntoDoublePlay,
+    'wRC+': line.wrc_plus,
+    'OPS+': line.ops_plus,
+    wOBA: woba,
+    BABIP: babip,
+    wRAA: batting.wraa ?? sabermetrics?.wRaa,
+    SB: batting.stolen_bases ?? season.stolenBases,
+    CS: batting.caught_stealing ?? season.caughtStealing,
+    wRC: line.wrc,
+    'MLB WAR': batting.war ?? sabermetrics?.war,
+    bWAR: batting.component_stat_source ? batting.bwar : null,
+    WAA: batting.component_stat_source ? batting.waa : null,
+  }
+  const { H, HR, BB, SO, '2B': doubles, '3B': triples } = values
+  if ([doubles, triples, HR].every(Number.isFinite)) {
+    values.XBH ??= doubles + triples + HR
+    if (H != null) values.TB ??= H + doubles + 2 * triples + 3 * HR
+  }
+  if (H != null && values.XBH != null) values['1B'] ??= H - values.XBH
+  values['BB/SO'] = SO > 0 && BB != null ? BB / SO : null
+  return values
+}
+
+function basicStats(profile) {
+  const stats = basicValues(profile)
+  const wins = referenceMetrics(profile.batting, 'value').map(([, label]) => label)
+  const value = { 'MLB WAR': decimal(stats['MLB WAR'], 1) }
+  for (const key of wins) value[key] = decimal(stats[key], 1)
   const credit = wins.length
-    ? {
-        label: wins.map(([, label]) => label).join(', '),
-        source: batting.component_stat_source,
-      }
+    ? { label: wins.join(', '), source: profile.batting.component_stat_source }
     : null
   return {
     id: 'basic',
@@ -73,48 +120,47 @@ function basicStats(profile, { steals, caught, babip }) {
     icon: 'list-outline',
     rows: [
       row('Batting line', {
-        AVG: decimal(line.avg),
-        OBP: decimal(line.obp),
-        SLG: decimal(line.slg),
-        OPS: decimal(line.ops),
-        ISO: decimal(batting.iso ?? advanced.iso),
-      }),
-      row('Season totals', {
-        G: line.games,
-        PA: line.pa,
-        AB: batting.at_bats ?? season.atBats,
-        H: batting.hits ?? season.hits,
-        HR: batting.home_runs ?? season.homeRuns,
-        RBI: batting.rbi ?? season.rbi,
-      }),
-      row('Hits and power', {
-        R: batting.runs ?? season.runs,
-        '1B': derived?.singles,
-        '2B': batting.doubles ?? season.doubles,
-        '3B': batting.triples ?? season.triples,
-        XBH: derived?.extra_base_hits,
-        TB: season.totalBases,
-      }),
-      row('Plate outcomes', {
-        BB: batting.walks ?? season.baseOnBalls,
-        IBB: season.intentionalWalks,
-        SO: batting.strikeouts ?? season.strikeOuts,
-        HBP: season.hitByPitch,
-      }),
-      row('Situational hitting', {
-        SF: season.sacFlies,
-        SH: season.sacBunts,
-        GIDP: season.groundIntoDoublePlay,
-      }),
-      row('Production', {
-        'wRC+': line.wrc_plus,
-        'OPS+': line.ops_plus,
-        wOBA: decimal(woba),
-        BABIP: decimal(babip),
-        wRAA: decimal(batting.wraa ?? sabermetrics?.wRaa, 1),
+        AVG: decimal(stats.AVG),
+        OBP: decimal(stats.OBP),
+        SLG: decimal(stats.SLG),
+        OPS: decimal(stats.OPS),
+        ISO: decimal(stats.ISO),
       }),
       { ...row('Player value', value), credit },
-      row('Steals', { SB: steals, CS: caught }),
+      row('Season totals', {
+        G: stats.G,
+        PA: stats.PA,
+        AB: stats.AB,
+        R: stats.R,
+        H: stats.H,
+        HR: stats.HR,
+        RBI: stats.RBI,
+        SB: stats.SB,
+        CS: stats.CS,
+      }),
+      row('Hits and power', {
+        '1B': stats['1B'],
+        '2B': stats['2B'],
+        '3B': stats['3B'],
+        XBH: stats.XBH,
+        TB: stats.TB,
+      }),
+      row('Plate outcomes', {
+        BB: stats.BB,
+        IBB: stats.IBB,
+        SO: stats.SO,
+        HBP: stats.HBP,
+        SF: stats.SF,
+        SH: stats.SH,
+        GIDP: stats.GIDP,
+      }),
+      row('Production', {
+        'OPS+': stats['OPS+'],
+        'wRC+': stats['wRC+'],
+        wOBA: decimal(stats.wOBA),
+        BABIP: decimal(stats.BABIP),
+        wRAA: decimal(stats.wRAA, 1),
+      }),
     ],
   }
 }
