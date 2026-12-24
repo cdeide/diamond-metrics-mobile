@@ -7,9 +7,10 @@ import { ageFromDate, roleLabels } from '../../services/player-profile'
 import { teamDisplayName } from '../../constants/team-colors'
 import { playerPhotos } from './player-photos'
 import { SourceLink } from './source-link'
-import { heroStyles as styles } from './styles'
+import { createHeroStyles } from './styles'
+import { createAppTheme } from '../../theme/tokens'
 
-function Grade({ label, overall = false }) {
+function Grade({ label, styles, overall = false }) {
   return (
     <View
       accessible
@@ -23,6 +24,10 @@ function Grade({ label, overall = false }) {
 }
 
 export default function PlayerHero({ player, team, modes, onOpenTeam }) {
+  const styles = React.useMemo(
+    () => createHeroStyles(createAppTheme('dark', team?.secondaryColor)),
+    [team?.secondaryColor],
+  )
   const { width, fontScale } = useWindowDimensions()
   const [photoFailed, setPhotoFailed] = useState(false)
   const [showCredit, setShowCredit] = useState(false)
@@ -131,13 +136,13 @@ export default function PlayerHero({ player, team, modes, onOpenTeam }) {
               />
             )}
             <AppText style={styles.teamText}>{teamName}</AppText>
-            <Ionicons name="chevron-forward" size={14} color="#DDD8F2" />
+            <Ionicons name="chevron-forward" size={14} color={styles.position.color} />
           </Pressable>
           {modes.length > 0 && (
             <View style={styles.grades}>
-              <Grade label="Overall" overall />
+              <Grade label="Overall" overall styles={styles} />
               {modes.map((mode) => (
-                <Grade key={mode} label={roleLabels[mode]} />
+                <Grade key={mode} label={roleLabels[mode]} styles={styles} />
               ))}
             </View>
           )}

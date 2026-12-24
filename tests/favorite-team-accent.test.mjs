@@ -25,6 +25,7 @@ test('all team accents remain readable on both appearances', () => {
   for (const mode of ['dark', 'light']) {
     for (const { name, secondaryColor } of Object.values(MLB_TEAM_COLORS)) {
       const { colors } = createAppTheme(mode, secondaryColor)
+      assert.ok(contrastRatio(colors.accent, colors.accentSoft) >= 4.5)
       for (const surface of ['background', 'surface', 'surfaceElevated', 'scoreboardTrack']) {
         assert.ok(
           contrastRatio(colors.accent, colors[surface]) >= 4.5,

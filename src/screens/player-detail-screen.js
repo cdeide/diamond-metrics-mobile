@@ -8,7 +8,8 @@ import PlayerHero from '../components/player-profile/player-hero'
 import PlayerStatistics from '../components/player-profile/player-statistics'
 import { createScreenStyles } from '../components/player-profile/styles'
 import usePlayerProfile from '../hooks/use-player-profile'
-import { useAppTheme, useThemedStyles } from '../theme/theme-context'
+import { PlayerTheme, useAppTheme, useThemedStyles } from '../theme/theme-context'
+import BasicStatsScreen from './basic-stats-screen'
 import { SeasonButton, SeasonPicker } from '../components/player-profile/season-picker'
 import { OffenseDetail } from '../components/player-profile/offense'
 import { availableStatModes } from '../services/player-profile'
@@ -24,12 +25,20 @@ export default function PlayerDetailScreen({ route, navigation }) {
 }
 
 function PlayerProfile({ playerId, navigation }) {
+  const data = usePlayerProfile(playerId)
+  return (
+    <PlayerTheme team={data.profile?.team}>
+      <ProfileContent data={data} navigation={navigation} />
+    </PlayerTheme>
+  )
+}
+
+function ProfileContent({ data, navigation }) {
   const bottomInset = useTabContentInset()
   const onScroll = useTabScroll()
   const { theme } = useAppTheme()
   const styles = useThemedStyles(createScreenStyles)
-  const { profile, error, retry, statMode, setStatMode, season, activeSeason, chooseSeason } =
-    usePlayerProfile(playerId)
+  const { profile, error, retry, statMode, setStatMode, season, activeSeason, chooseSeason } = data
   const [expanded, setExpanded] = useState(false)
 
   const [choosing, setChoosing] = useState(false)
@@ -38,16 +47,22 @@ function PlayerProfile({ playerId, navigation }) {
   const year = season ?? activeSeason
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerRight: () => <SeasonButton year={year} onPress={() => setChoosing(true)} />,
+      headerTintColor: theme.colors.accent,
+      headerTitleStyle: { color: theme.colors.text },
+      headerRight: () => (
+        <PlayerTheme team={profile?.team}>
+          <SeasonButton year={year} onPress={() => setChoosing(true)} />
+        </PlayerTheme>
+      ),
     })
-  }, [navigation, year])
+  }, [navigation, year, theme, profile?.team])
   const close = () => (choosing ? setChoosing(false) : setCard(null))
   const selectYear = (value) => {
     setCard(null)
     setChoosing(false)
     chooseSeason(value)
   }
-  const overlay = (choosing || card) && (
+  const overlay = (choosing || (card && card.id !== 'basic')) && (
     <Modal visible animationType="slide" onRequestClose={close}>
       <SafeAreaView style={styles.fullScreen}>
         <View style={styles.modalContent}>
@@ -146,6 +161,7 @@ function PlayerProfile({ playerId, navigation }) {
         </View>
       </ScrollView>
       {overlay}
+      {card?.id === 'basic' && <BasicStatsScreen profile={profile} onClose={() => setCard(null)} />}
     </Screen>
   )
 }

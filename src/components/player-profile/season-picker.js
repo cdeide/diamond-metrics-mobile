@@ -16,7 +16,7 @@ export function SeasonButton({ year, onPress }) {
       style={styles.seasonButton}
     >
       <AppText style={styles.sectionHeading}>{year ?? 'Season'}</AppText>
-      <Ionicons name="chevron-down" size={16} color={theme.colors.text} />
+      <Ionicons name="chevron-down" size={16} color={theme.colors.accent} />
     </Pressable>
   )
 }

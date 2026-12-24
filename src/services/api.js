@@ -53,6 +53,8 @@ function seasonRequest(path, season, signal) {
 }
 
 export const battingStatsAPI = {
+  history: (id, signal) =>
+    api.get(`/batting-stats/player/${id}/history`, { signal, timeout: 15000 }),
   getByPlayer: (id, season, signal) => seasonRequest(`/batting-stats/player/${id}`, season, signal),
   snapshot: (id, season, signal) =>
     seasonRequest(`/batting-stats/player/${id}/snapshot`, season, signal),
